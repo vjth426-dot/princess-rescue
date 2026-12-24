@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Princess Rescue: Dragon Color Puzzle</title>
+<style>
+  :root {
+    --bg-dark: #0f172a;
+    --bg-mid: #1e293b;
+    --panel: rgba(15, 23, 42, 0.72);
+    --border: rgba(255, 255, 255, 0.22);
+    --gold: #facc15;
+    --text: #f8fafc;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #1e3a5f 0%, #0f172a 75%);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 460px;
+    height: 100dvh;
+    max-height: 860px;
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: #fff;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+  }
+
+  .brand span {
+    font-size: 0.72rem;
+    color: #cbd5e1;
+    font-weight: 700;
+  }
+
+  .top-actions {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .pill-btn {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1.5px solid var(--border);
+    color: #fff;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+
+  .pill-btn:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+
+  .pill-btn:active {
+    transform: scale(0.95);
+  }
+
+  .progress-wrap {
+    flex-shrink: 0;
+    background: var(--panel);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .lvl-badge {
+    background: linear-gradient(180deg, #fde047, #f59e0b);
+    color: #1e293b;
+    font-weight: 900;
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
+  .bar-bg {
+    flex: 1;
+    height: 12px;
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bar-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #fb7185, #facc15, #4ade80);
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+
+  .live-stars {
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .scales-left {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #f8fafc;
+    min-width: 54px;
+    text-align: right;
+  }
+
+  .stage {
+    position: relative;
+    flex: 1;
+    min-height: 360px;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 3px solid rgba(255, 255, 255, 0.28);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    background: #2f5e2e;
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .fever-wrap {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .fever-bar-bg {
+    flex: 1;
+    height: 10px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .fever-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f43f5e, #facc15, #4ade80, #38bdf8, #c084fc);
+    border-radius: 999px;
+    transition: width 0.16s ease;
+  }
+
+  .fever-btn {
+    background: rgba(30, 41, 59, 0.9);
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    color: #cbd5e1;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.72rem;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.1s ease, box-shadow 0.2s ease;
+  }
+
+  .fever-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .fever-btn.ready {
+    background: linear-gradient(90deg, #f43f5e, #f59e0b, #22c55e, #3b82f6, #a855f7);
+    color: #ffffff;
+    border-color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.85);
+    animation: feverPulse 0.8s ease-in-out infinite alternate;
+  }
+
+  @keyframes feverPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+
+  .powerups {
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .pu-btn {
+    background: linear-gradient(180deg, rgba(51, 65, 85, 0.95), rgba(15, 23, 42, 0.95));
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    color: #f8fafc;
+    border-radius: 12px;
+    padding: 6px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.1s ease, border-color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .pu-btn:hover:not(:disabled) {
+    border-color: var(--gold);
+  }
+
+  .pu-btn:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+
+  .pu-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .pu-btn.active {
+    border-color: #38bdf8;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+  }
+
+  .pu-badge {
+    background: #facc15;
+    color: #0f172a;
+    border-radius: 999px;
+    min-width: 18px;
+    height: 18px;
+    font-size: 0.7rem;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+  }
+
+  .hint-bar {
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    min-height: 1.2em;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.84);
+    backdrop-filter: blur(6px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    text-align: center;
+    z-index: 10;
+  }
+
+  .overlay.show {
+    display: flex;
+  }
+
+  .overlay-icon {
+    font-size: 3rem;
+    line-height: 1;
+  }
+
+  .overlay h2 {
+    margin: 0;
+    font-size: 1.7rem;
+    font-weight: 900;
+    color: var(--gold);
+  }
+
+  .overlay p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #e2e8f0;
+    max-width: 280px;
+  }
+
+  .btn-main {
+    background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    color: #0f172a;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #b45309, 0 8px 20px rgba(0, 0, 0, 0.3);
+    transition: transform 0.1s ease;
+  }
+
+  .btn-main:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #b45309;
+  }
+
+  .coin-pill {
+    background: rgba(250, 204, 21, 0.16);
+    border: 1.5px solid rgba(250, 204, 21, 0.5);
+    color: #fde047;
+    border-radius: 10px;
+    padding: 5px 8px;
+    font-size: 0.78rem;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+
+  .pu-cost {
+    font-size: 0.68rem;
+    color: #fde047;
+    font-weight: 900;
+  }
+
+  .pu-btn.buy-mode {
+    border-color: rgba(250, 204, 21, 0.75);
+    background: linear-gradient(180deg, rgba(120, 53, 15, 0.7), rgba(15, 23, 42, 0.95));
+  }
+
+  .stars-row {
+    font-size: 2rem;
+    letter-spacing: 0.18em;
+    line-height: 1;
+    margin: -2px 0;
+  }
+
+  .reward-pill {
+    background: rgba(250, 204, 21, 0.18);
+    border: 1.5px solid rgba(250, 204, 21, 0.55);
+    color: #fde047;
+    font-weight: 900;
+    font-size: 0.9rem;
+    padding: 5px 14px;
+    border-radius: 999px;
+  }
+
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 310px;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 4px;
+  }
+
+  .lvl-tile {
+    background: rgba(30, 41, 59, 0.92);
+    border: 2px solid rgba(255, 255, 255, 0.24);
+    border-radius: 14px;
+    padding: 10px 6px;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-weight: 900;
+    transition: transform 0.1s ease, border-color 0.15s ease;
+  }
+
+  .lvl-tile:hover:not(:disabled) {
+    border-color: var(--gold);
+    transform: translateY(-1px);
+  }
+
+  .lvl-tile.boss {
+    border-color: #fb7185;
+    background: rgba(127, 29, 29, 0.65);
+  }
+
+  .lvl-tile.current {
+    border-color: #facc15;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+  }
+
+  .lvl-tile:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .lvl-tile-num {
+    font-size: 1.05rem;
+  }
+
+  .lvl-tile-stars {
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    min-height: 1em;
+  }
+
+  .lvl-tile-tag {
+    font-size: 0.62rem;
+    color: #cbd5e1;
+    font-weight: 800;
+  }
+
+  .overlay-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn-revive {
+    background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    color: #052e16;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 20px;
+    font-size: 0.95rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #15803d, 0 8px 18px rgba(0, 0, 0, 0.3);
+    transition: transform 0.1s ease;
+  }
+
+  .btn-revive:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #15803d;
+  }
+
+  .btn-revive:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .ad-timer {
+    font-size: 3rem;
+    font-weight: 900;
+    color: #fde047;
+    line-height: 1;
+  }
+
+  .ad-note {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    max-width: 260px;
+  }
+
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    color: #f8fafc;
+    border-radius: 14px;
+    padding: 10px 18px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <h1>Princess Rescue</h1>
+        <span>Match Cannon-Cars to Stop the Dragon!</span>
+      </div>
+      <div class="top-actions">
+        <div id="coinsPill" class="coin-pill">🪙 100</div>
+        <button id="pauseBtn" class="pill-btn" type="button">Pause</button>
+        <button id="levelsBtn" class="pill-btn" type="button">Levels</button>
+        <button id="muteBtn" class="pill-btn" type="button" aria-label="Sound: On">Sound: On</button>
+        <button id="restartBtn" class="pill-btn" type="button" aria-label="Restart">Restart</button>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div id="lvlBadge" class="lvl-badge">LVL 1</div>
+      <div class="bar-bg">
+        <div id="hpFill" class="bar-fill"></div>
+      </div>
+      <div id="liveStars" class="live-stars" title="Current star rating">⭐⭐⭐</div>
+      <div id="scalesLeft" class="scales-left">24 / 24</div>
+    </div>
+
+    <div class="fever-wrap">
+      <div class="fever-bar-bg">
+        <div id="feverFill" class="fever-bar-fill"></div>
+      </div>
+      <button id="feverBtn" class="fever-btn" type="button" disabled>🌈 Fever 0%</button>
+    </div>
+
+    <div class="stage">
+      <canvas id="gameCanvas"></canvas>
+
+      <div id="winOverlay" class="overlay">
+        <div class="overlay-icon">👑</div>
+        <h2>Princess Saved!</h2>
+        <div id="winStars" class="stars-row">⭐⭐⭐</div>
+        <div id="winReward" class="reward-pill">+85 🪙</div>
+        <p id="winMsg">You defeated the dragon and protected the kingdom.</p>
+        <div class="overlay-actions">
+          <button id="winLevelsBtn" class="btn-secondary" type="button">Levels</button>
+          <button id="nextBtn" class="btn-main" type="button">Next Level</button>
+        </div>
+      </div>
+
+      <div id="levelsOverlay" class="overlay">
+        <div class="overlay-icon">🗺️</div>
+        <h2>Select Level</h2>
+        <div id="levelGrid" class="level-grid"></div>
+        <button id="closeLevelsBtn" class="btn-secondary" type="button">Back to Game</button>
+      </div>
+
+      <div id="pauseOverlay" class="overlay">
+        <div class="overlay-icon">⏸️</div>
+        <h2>Paused</h2>
+        <p>Take a breather — the dragon is waiting.</p>
+        <div class="overlay-actions">
+          <button id="resumeBtn" class="btn-main" type="button">Resume</button>
+          <button id="pauseRestartBtn" class="btn-secondary" type="button">Restart</button>
+        </div>
+      </div>
+
+      <div id="loseOverlay" class="overlay">
+        <div class="overlay-icon">🔥</div>
+        <h2 id="loseTitle">Oh no!</h2>
+        <p id="loseMsg">The dragon reached the princess.</p>
+        <div class="overlay-actions">
+          <button id="reviveBtn" class="btn-revive" type="button">🎬 Watch Ad &amp; Revive</button>
+          <button id="retryBtn" class="btn-main" type="button">Try Again</button>
+        </div>
+      </div>
+
+      <div id="adOverlay" class="overlay">
+        <div class="overlay-icon">📺</div>
+        <h2>Rewarded Ad</h2>
+        <div id="adTimer" class="ad-timer">3</div>
+        <p class="ad-note">Ad preview in browser. Real AdMob rewarded video plays here inside your Android APK.</p>
+      </div>
+    </div>
+
+    <div class="powerups">
+      <button id="freezeBtn" class="pu-btn" type="button">❄️ Freeze <span id="freezeCount" class="pu-badge">2</span></button>
+      <button id="slotBtn" class="pu-btn" type="button">🔓 +1 Slot <span id="slotCount" class="pu-badge">1</span></button>
+      <button id="zapBtn" class="pu-btn" type="button">⚡ Zap 3 <span id="zapCount" class="pu-badge">0</span></button>
+      <button id="shuffleBtn" class="pu-btn" type="button">🔄 Shuffle <span id="shuffleCount" class="pu-badge">1</span></button>
+    </div>
+
+    <div id="hintBar" class="hint-bar">Tap a glowing front cannon-car to send it to a turret slot!</div>
+  </div>
+
+<script>
+(() => {
+  // === 1. COLOR PALETTE & LEVEL DEFINITIONS ===
+  const COLORS = [
+    { name: "Red",    light: "#ff8787", main: "#ef4444", dark: "#991b1b" },
+    { name: "Blue",   light: "#93c5fd", main: "#3b82f6", dark: "#1e40af" },
+    { name: "Green",  light: "#86efac", main: "#22c55e", dark: "#166534" },
+    { name: "Yellow", light: "#fef08a", main: "#eab308", dark: "#854d0e" },
+    { name: "Purple", light: "#d8b4fe", main: "#a855f7", dark: "#6b21a8" }
+  ];
+
+  function getLevelConfig(num) {
+    const isBoss = num % 5 === 0;
+    const colors = num === 1 ? 4 : 5;
+    const totalScales = Math.min(130, 32 + (num - 1) * 12 + (isBoss ? 18 : 0));
+    const speed = Math.min(0.062, 0.0205 + (num - 1) * 0.0038 + (isBoss ? 0.006 : 0));
+    const armorChance = Math.min(0.85, 0.22 + (num - 1) * 0.10 + (isBoss ? 0.15 : 0));
+    const heavyArmorChance = num < 2 ? 0 : Math.min(0.60, 0.18 + (num - 2) * 0.08 + (isBoss ? 0.12 : 0));
+    const mysteryChance = num < 2 ? 0.15 : Math.min(0.75, 0.32 + (num - 2) * 0.07 + (isBoss ? 0.10 : 0));
+    const lockedLaneTarget = num < 2 ? 0 : Math.min(22, 6 + Math.floor((num - 2) * 2.2) + (isBoss ? 4 : 0));
+    const rageInterval = Math.max(4.2, 8.2 - num * 0.7);
+    const earlyBias = num === 1 ? 0.25 : 0;
+    const carAmmoBase = num === 1 ? 5 : num <= 3 ? 6 : 7;
+    const slots = num === 1 ? 5 : 4; // Only 4 turret slots starting Level 2!
+    const difficulty = isBoss ? "BOSS"
+      : num === 1 ? "HARD"
+      : num === 2 ? "VERY HARD"
+      : num <= 4 ? "EXPERT"
+      : num <= 7 ? "BRUTAL"
+      : "INSANE";
+    return {
+      num,
+      colors,
+      totalScales,
+      speed,
+      armorChance,
+      heavyArmorChance,
+      mysteryChance,
+      lockedLaneTarget,
+      rageInterval,
+      earlyBias,
+      carAmmo: carAmmoBase,
+      slots,
+      isBoss,
+      difficulty
+    };
+  }
+
+  const NUM_LANES = 4;
+  const FIRE_COOLDOWN = 0.24; // seconds between shots
+
+  // === 2. DOM ELEMENTS ===
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+  const muteBtn = document.getElementById("muteBtn");
+  const restartBtn = document.getElementById("restartBtn");
+  const lvlBadge = document.getElementById("lvlBadge");
+  const hpFill = document.getElementById("hpFill");
+  const scalesLeftEl = document.getElementById("scalesLeft");
+  const liveStarsEl = document.getElementById("liveStars");
+  const feverFillEl = document.getElementById("feverFill");
+  const feverBtn = document.getElementById("feverBtn");
+  const hintBar = document.getElementById("hintBar");
+  const winOverlay = document.getElementById("winOverlay");
+  const loseOverlay = document.getElementById("loseOverlay");
+  const winMsg = document.getElementById("winMsg");
+  const loseTitle = document.getElementById("loseTitle");
+  const loseMsg = document.getElementById("loseMsg");
+  const nextBtn = document.getElementById("nextBtn");
+  const retryBtn = document.getElementById("retryBtn");
+  const reviveBtn = document.getElementById("reviveBtn");
+  const adOverlay = document.getElementById("adOverlay");
+  const adTimerEl = document.getElementById("adTimer");
+  const freezeBtn = document.getElementById("freezeBtn");
+  const slotBtn = document.getElementById("slotBtn");
+  const zapBtn = document.getElementById("zapBtn");
+  const freezeCountEl = document.getElementById("freezeCount");
+  const slotCountEl = document.getElementById("slotCount");
+  const zapCountEl = document.getElementById("zapCount");
+  const shuffleBtn = document.getElementById("shuffleBtn");
+  const shuffleCountEl = document.getElementById("shuffleCount");
+  const pauseBtn = document.getElementById("pauseBtn");
+  const pauseOverlay = document.getElementById("pauseOverlay");
+  const resumeBtn = document.getElementById("resumeBtn");
+  const pauseRestartBtn = document.getElementById("pauseRestartBtn");
+  const coinsPill = document.getElementById("coinsPill");
+  const levelsBtn = document.getElementById("levelsBtn");
+  const winLevelsBtn = document.getElementById("winLevelsBtn");
+  const levelsOverlay = document.getElementById("levelsOverlay");
+  const closeLevelsBtn = document.getElementById("closeLevelsBtn");
+  const levelGrid = document.getElementById("levelGrid");
+  const winStarsEl = document.getElementById("winStars");
+  const winRewardEl = document.getElementById("winReward");
+
+  // === 3. STATE ===
+  let W = 420;
+  let H = 640;
+  let levelIndex = 0;
+  let currentLevel = getLevelConfig(1);
+  let bestLevel = 1;
+  let coins = 100;
+  let levelStars = {};
+  const PU_COST = { freeze: 40, slot: 60, zap: 50, shuffle: 35 };
+  try {
+    const savedLvl = parseInt(localStorage.getItem("princess_rescue_best_level") || "1", 10);
+    if (!Number.isNaN(savedLvl) && savedLvl >= 1) bestLevel = savedLvl;
+    const savedCoins = parseInt(localStorage.getItem("princess_rescue_coins") || "100", 10);
+    if (!Number.isNaN(savedCoins) && savedCoins >= 0) coins = savedCoins;
+    const savedStars = JSON.parse(localStorage.getItem("princess_rescue_stars") || "{}");
+    if (savedStars && typeof savedStars === "object") levelStars = savedStars;
+  } catch (e) {}
+
+  function saveProgress() {
+    try {
+      localStorage.setItem("princess_rescue_best_level", String(bestLevel));
+      localStorage.setItem("princess_rescue_coins", String(coins));
+      localStorage.setItem("princess_rescue_stars", JSON.stringify(levelStars));
+      localStorage.setItem("princess_rescue_highscore", String(highScore));
+    } catch (e) {}
+  }
+
+  // Regions computed on resize
+  let arenaH = 340;
+  let slotY = 395;
+  let slotBoxes = [];
+  let parkingTop = 445;
+  let laneX = [];
+  let carW = 62;
+  let carH = 42;
+  let pathPoints = [];
+  let pathTotalLen = 1;
+  let pathCumLen = [];
+
+  // Entities
+  let dragonScales = []; // { color, alive, hitFlash, targeted }
+  let headProgress = 0.08; // 0..1 along path
+  let totalScalesStart = 24;
+  let slots = [];        // array of length 5: null or activeCar
+  let lanes = [];        // 4 arrays of queued cars
+  let drivingCars = [];  // cars animating from lane -> slot
+  let projectiles = [];  // { x, y, targetIdx, color, speed }
+  let particles = [];
+  let floatingTexts = [];
+
+  let state = "playing"; // "playing" | "win" | "lose"
+  let paused = false;
+  let comboCount = 0;
+  let lastHitTime = 0;
+  let time = 0;
+
+  // Step 3 power-ups & extra difficulty state
+  let powerups = { freeze: 2, slot: 1, zap: 1 };
+  let freezeTimer = 0;
+  let rageTimer = 0;
+  let nextRageIn = 0;
+  let lockedLaneIndex = -1;
+  let lockedLaneRemaining = 0;
+  let extraSlotUsed = false;
+  let lightningBolts = []; // { x1, y1, x2, y2, alpha }
+  let shockwaves = [];     // { x, y, r, maxR, alpha }
+  let maxDragonProgress = 0.08;
+  let loseStreak = 0;
+  let loseStreakLevel = -1;
+  let comebackActive = false;
+  let reviveUsed = false;
+  let loseReason = "dragon"; // "dragon" | "jam"
+  let adCountdownId = null;
+  let lastShownStars = 3;
+  const FEVER_TARGET = 12; // pops needed to charge Rainbow Fever
+  let feverCharge = 0;
+  let feverTimer = 0;
+  let feverShotCooldown = 0;
+
+  function getStarsForProgress(p) {
+    if (p < 0.45) return 3;
+    if (p < 0.70) return 2;
+    return 1;
+  }
+  let shakeTime = 0;
+  let shakeMag = 0;
+  let score = 0;
+  let highScore = 0;
+  try {
+    const savedHi = parseInt(localStorage.getItem("princess_rescue_highscore") || "0", 10);
+    if (!Number.isNaN(savedHi) && savedHi >= 0) highScore = savedHi;
+  } catch (e) {}
+
+  function triggerShake(mag, duration) {
+    shakeMag = Math.max(shakeMag, mag);
+    shakeTime = Math.max(shakeTime, duration);
+  }
+
+  function spawnConfetti() {
+    const palette = ["#fde047", "#fb7185", "#60a5fa", "#4ade80", "#c084fc", "#ffffff"];
+    for (let i = 0; i < 48; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+      const sp = 2.8 + Math.random() * 5.2;
+      particles.push({
+        x: W / 2 + (Math.random() - 0.5) * 90,
+        y: arenaH * 0.65,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 1.5,
+        r: 4 + Math.random() * 4,
+        color: palette[i % palette.length],
+        alpha: 1.5
+      });
+    }
+  }
+  let muted = false;
+  let audioCtx = null;
+  let lastFrameTime = 0;
+  let animId = null;
+
+  // === 4. SOUND EFFECTS (Web Audio API) ===
+  function unlockAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function playTone(freqStart, freqEnd, duration, type = "triangle", vol = 0.14) {
+    if (muted || !audioCtx) return;
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + duration);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    } catch (e) {}
+  }
+
+  function soundCarGo() { playTone(260, 520, 0.13, "sine", 0.12); }
+  function soundShoot() { playTone(620, 240, 0.08, "square", 0.06); }
+  function soundPop(combo) {
+    const base = Math.min(340 + combo * 35, 820);
+    playTone(base, base * 1.5, 0.11, "triangle", 0.13);
+  }
+  function soundBlocked() { playTone(170, 120, 0.12, "sine", 0.12); }
+  function soundWin() {
+    playTone(523, 523, 0.14, "triangle", 0.14);
+    setTimeout(() => playTone(659, 659, 0.14, "triangle", 0.14), 120);
+    setTimeout(() => playTone(784, 1046, 0.28, "triangle", 0.16), 240);
+  }
+  function soundLose() {
+    playTone(320, 200, 0.22, "sawtooth", 0.11);
+    setTimeout(() => playTone(200, 110, 0.35, "sawtooth", 0.12), 180);
+  }
+
+  // === 5. PATH & GEOMETRY ===
+  function buildLayout() {
+    arenaH = Math.round(H * 0.50);
+    slotY = Math.round(H * 0.575);
+    parkingTop = Math.round(H * 0.655);
+
+    const slotCount = slots.length > 0 ? slots.length : currentLevel.slots;
+    const slotGap = 8;
+    const sidePad = 14;
+    const slotW = Math.min(64, (W - sidePad * 2 - slotGap * (slotCount - 1)) / slotCount);
+    const slotH = Math.min(44, Math.max(36, H * 0.068));
+    const totalSlotW = slotCount * slotW + (slotCount - 1) * slotGap;
+    const startSlotX = (W - totalSlotW) / 2;
+
+    slotBoxes = [];
+    for (let i = 0; i < slotCount; i++) {
+      slotBoxes.push({
+        x: startSlotX + i * (slotW + slotGap),
+        y: slotY - slotH / 2,
+        w: slotW,
+        h: slotH,
+        cx: startSlotX + i * (slotW + slotGap) + slotW / 2,
+        cy: slotY
+      });
+    }
+
+    const laneGap = 12;
+    const usableW = W - 36;
+    carW = Math.min(72, (usableW - laneGap * (NUM_LANES - 1)) / NUM_LANES);
+    carH = Math.min(46, Math.max(34, (H - parkingTop - 22) / 3.8));
+    const totalLaneW = NUM_LANES * carW + (NUM_LANES - 1) * laneGap;
+    const startLaneX = (W - totalLaneW) / 2;
+    laneX = [];
+    for (let i = 0; i < NUM_LANES; i++) {
+      laneX.push(startLaneX + i * (carW + laneGap) + carW / 2);
+    }
+
+    // Build smooth winding S-curve path for the dragon
+    const raw = [];
+    const padX = Math.max(34, W * 0.09);
+    const y0 = 36;
+    const y1 = arenaH * 0.30;
+    const y2 = arenaH * 0.56;
+    const y3 = arenaH * 0.82;
+
+    const addLine = (xA, yA, xB, yB, steps) => {
+      for (let i = 0; i < steps; i++) {
+        const t = i / steps;
+        raw.push({ x: xA + (xB - xA) * t, y: yA + (yB - yA) * t });
+      }
+    };
+    const addArc = (cx, cy, r, aStart, aEnd, steps) => {
+      for (let i = 0; i <= steps; i++) {
+        const a = aStart + (aEnd - aStart) * (i / steps);
+        raw.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+      }
+    };
+
+    const r1 = (y1 - y0) / 2;
+    addLine(padX, y0, W - padX, y0, 18);
+    addArc(W - padX, (y0 + y1) / 2, r1, -Math.PI / 2, Math.PI / 2, 12);
+    const r2 = (y2 - y1) / 2;
+    addLine(W - padX, y1, padX, y1, 18);
+    addArc(padX, (y1 + y2) / 2, r2, -Math.PI / 2, -3 * Math.PI / 2, 12);
+    const r3 = (y3 - y2) / 2;
+    addLine(padX, y2, W - padX, y2, 18);
+    addArc(W - padX, (y2 + y3) / 2, r3, -Math.PI / 2, Math.PI / 2, 12);
+    addLine(W - padX, y3, W * 0.24, y3, 16);
+
+    pathPoints = raw;
+    pathCumLen = [0];
+    let sum = 0;
+    for (let i = 1; i < raw.length; i++) {
+      const dx = raw[i].x - raw[i - 1].x;
+      const dy = raw[i].y - raw[i - 1].y;
+      sum += Math.hypot(dx, dy);
+      pathCumLen.push(sum);
+    }
+    pathTotalLen = Math.max(1, sum);
+  }
+
+  function getPointAt(t) {
+    const clamped = Math.max(0, Math.min(1, t));
+    const targetLen = clamped * pathTotalLen;
+    let lo = 0;
+    let hi = pathCumLen.length - 1;
+    while (lo < hi - 1) {
+      const mid = (lo + hi) >> 1;
+      if (pathCumLen[mid] <= targetLen) lo = mid;
+      else hi = mid;
+    }
+    const segLen = Math.max(0.0001, pathCumLen[hi] - pathCumLen[lo]);
+    const frac = (targetLen - pathCumLen[lo]) / segLen;
+    const p1 = pathPoints[lo];
+    const p2 = pathPoints[hi];
+    return {
+      x: p1.x + (p2.x - p1.x) * frac,
+      y: p1.y + (p2.y - p1.y) * frac,
+      angle: Math.atan2(p2.y - p1.y, p2.x - p1.x)
+    };
+  }
+
+  // === 6. LEVEL GENERATION (Guaranteed 100% Solvable!) ===
+  function startLevel(idx) {
+    levelIndex = Math.max(0, idx);
+    const baseCfg = getLevelConfig(levelIndex + 1);
+    if (loseStreakLevel !== baseCfg.num) {
+      loseStreak = 0;
+      loseStreakLevel = baseCfg.num;
+    }
+    comebackActive = loseStreak >= 2;
+    currentLevel = comebackActive ? {
+      ...baseCfg,
+      speed: baseCfg.speed * 0.88,
+      armorChance: Math.max(0, baseCfg.armorChance - 0.15),
+      heavyArmorChance: Math.max(0, baseCfg.heavyArmorChance - 0.15),
+      earlyBias: Math.min(0.60, baseCfg.earlyBias + 0.25)
+    } : baseCfg;
+    buildLayout();
+
+    // Generate dragon scales in color chunks (smaller chunks on harder levels)
+    dragonScales = [];
+    const colorCounts = new Array(currentLevel.colors).fill(0);
+    let remaining = currentLevel.totalScales;
+
+    while (remaining > 0) {
+      const c = Math.floor(Math.random() * currentLevel.colors);
+      const maxChunk = currentLevel.num >= 5 ? 3 : 4;
+      const chunk = Math.min(remaining, Math.max(2, Math.floor(Math.random() * maxChunk) + 1));
+      for (let i = 0; i < chunk; i++) {
+        const isHeavy = currentLevel.heavyArmorChance > 0 && Math.random() < currentLevel.heavyArmorChance;
+        const isArmored = !isHeavy && currentLevel.armorChance > 0 && Math.random() < currentLevel.armorChance;
+        const hp = isHeavy ? 3 : isArmored ? 2 : 1;
+        dragonScales.push({ color: c, alive: true, hp, maxHp: hp, pendingHits: 0, hitFlash: 0 });
+        colorCounts[c] += hp; // Exact total hits needed!
+      }
+      remaining -= chunk;
+    }
+
+    totalScalesStart = dragonScales.length;
+
+    // Create cannon-cars matching exact total HP needed per color
+    const allCars = [];
+    for (let c = 0; c < currentLevel.colors; c++) {
+      let need = colorCounts[c];
+      while (need > 0) {
+        const maxAmmo = currentLevel.carAmmo;
+        const vary = currentLevel.num >= 4 ? Math.floor(Math.random() * 2) : 0;
+        const ammo = need <= 5 ? need : Math.max(3, Math.min(maxAmmo - vary, need));
+        allCars.push({
+          color: c,
+          ammo,
+          maxAmmo: ammo,
+          mystery: currentLevel.mysteryChance > 0 && Math.random() < currentLevel.mysteryChance,
+          cooldown: 0,
+          recoil: 0,
+          angle: -Math.PI / 2
+        });
+        need -= ammo;
+      }
+    }
+
+    // Harder levels reduce early-color bias so planning your 5 slots matters more
+    const frontColors = new Set(dragonScales.slice(0, 8).map(s => s.color));
+    const earlyCars = [];
+    const laterCars = [];
+    for (const car of allCars) {
+      if (frontColors.has(car.color) && Math.random() < currentLevel.earlyBias) earlyCars.push(car);
+      else laterCars.push(car);
+    }
+    const shuffle = (arr) => {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    };
+    shuffle(earlyCars);
+    shuffle(laterCars);
+    const orderedCars = [...earlyCars, ...laterCars];
+
+    lanes = Array.from({ length: NUM_LANES }, () => []);
+    orderedCars.forEach((car, i) => {
+      lanes[i % NUM_LANES].push(car);
+    });
+
+    // Sprinkle 1 special Bomb Car (2 on Boss levels!) into the parking queue
+    const bombCount = currentLevel.isBoss ? 2 : 1;
+    for (let b = 0; b < bombCount; b++) {
+      const targetLane = (b * 2 + 1) % NUM_LANES;
+      const insertPos = Math.min(lanes[targetLane].length, b === 0 ? 1 : 2);
+      lanes[targetLane].splice(insertPos, 0, {
+        color: 0,
+        isBomb: true,
+        ammo: 1,
+        maxAmmo: 1,
+        mystery: false,
+        cooldown: 0,
+        recoil: 0,
+        angle: -Math.PI / 2
+      });
+    }
+
+    // Always reveal the frontmost car in each lane at start
+    for (let l = 0; l < NUM_LANES; l++) {
+      if (lanes[l].length > 0) lanes[l][0].mystery = false;
+    }
+
+    slots = new Array(currentLevel.slots).fill(null);
+    extraSlotUsed = false;
+    buildLayout();
+
+    drivingCars = [];
+    projectiles = [];
+    particles = [];
+    floatingTexts = [];
+    lightningBolts = [];
+    shockwaves = [];
+    headProgress = 0.08;
+    maxDragonProgress = 0.08;
+    lastShownStars = 3;
+    feverCharge = 0;
+    feverTimer = 0;
+    feverShotCooldown = 0;
+    if (levelIndex === 0) score = 0;
+    state = "playing";
+    comboCount = 0;
+
+    freezeTimer = 0;
+    rageTimer = 0;
+    nextRageIn = currentLevel.rageInterval > 0 ? currentLevel.rageInterval : 0;
+
+    if (currentLevel.lockedLaneTarget > 0) {
+      lockedLaneIndex = currentLevel.num % NUM_LANES;
+      lockedLaneRemaining = currentLevel.lockedLaneTarget;
+    } else {
+      lockedLaneIndex = -1;
+      lockedLaneRemaining = 0;
+    }
+
+    // Tighter power-up charges for harder gameplay
+    paused = false;
+    reviveUsed = false;
+    loseReason = "dragon";
+    if (adCountdownId) { clearInterval(adCountdownId); adCountdownId = null; }
+    adOverlay.classList.remove("show");
+    pauseOverlay.classList.remove("show");
+    reviveBtn.style.display = "inline-block";
+    reviveBtn.disabled = false;
+    powerups = {
+      freeze: comebackActive ? 2 : 1,
+      slot: 1,
+      zap: (currentLevel.isBoss ? 1 : 0) + (comebackActive ? 1 : 0),
+      shuffle: 1
+    };
+
+    winOverlay.classList.remove("show");
+    loseOverlay.classList.remove("show");
+    levelsOverlay.classList.remove("show");
+    hintBar.textContent = comebackActive
+      ? "Comeback Assist active! +1 Freeze, +1 Zap & softer dragon."
+      : currentLevel.lockedLaneTarget > 0
+      ? `Pop ${lockedLaneRemaining} scales to unlock the chained lane!`
+      : "Tap a glowing front cannon-car to send it to a turret slot!";
+    updateHUD();
+  }
+
+  function updateHUD() {
+    const alive = dragonScales.filter(s => s.alive).length;
+    lvlBadge.textContent = `LVL ${currentLevel.num} · ${currentLevel.difficulty}`;
+    lvlBadge.style.background = currentLevel.isBoss
+      ? "linear-gradient(180deg, #fb7185, #dc2626)"
+      : currentLevel.num >= 5
+      ? "linear-gradient(180deg, #c084fc, #7e22ce)"
+      : "linear-gradient(180deg, #fde047, #f59e0b)";
+    lvlBadge.style.color = (currentLevel.isBoss || currentLevel.num >= 5) ? "#ffffff" : "#1e293b";
+    const pct = totalScalesStart > 0 ? (alive / totalScalesStart) * 100 : 0;
+    hpFill.style.width = `${pct}%`;
+    scalesLeftEl.textContent = `${alive} / ${totalScalesStart}`;
+    const currentStars = getStarsForProgress(maxDragonProgress);
+    liveStarsEl.textContent = "⭐".repeat(currentStars) + "☆".repeat(3 - currentStars);
+
+    const fPct = feverTimer > 0 ? Math.round((feverTimer / 4.0) * 100) : Math.min(100, Math.round((feverCharge / FEVER_TARGET) * 100));
+    feverFillEl.style.width = `${fPct}%`;
+    if (feverTimer > 0) {
+      feverBtn.textContent = `🌈 ACTIVE ${feverTimer.toFixed(1)}s`;
+      feverBtn.classList.add("ready");
+      feverBtn.disabled = true;
+    } else if (feverCharge >= FEVER_TARGET) {
+      feverBtn.textContent = "🌈 FIRE FEVER!";
+      feverBtn.classList.add("ready");
+      feverBtn.disabled = state !== "playing";
+    } else {
+      feverBtn.textContent = `🌈 Fever ${fPct}%`;
+      feverBtn.classList.remove("ready");
+      feverBtn.disabled = true;
+    }
+
+    coinsPill.textContent = `🪙 ${coins}`;
+
+    const setPuButton = (btn, badge, key, blocked) => {
+      if (powerups[key] > 0) {
+        badge.textContent = String(powerups[key]);
+        btn.classList.remove("buy-mode");
+        btn.disabled = state !== "playing" || blocked;
+      } else {
+        badge.textContent = `${PU_COST[key]}🪙`;
+        btn.classList.add("buy-mode");
+        btn.disabled = state !== "playing" || blocked || coins < PU_COST[key];
+      }
+    };
+
+    setPuButton(freezeBtn, freezeCountEl, "freeze", freezeTimer > 0);
+    freezeBtn.classList.toggle("active", freezeTimer > 0);
+    setPuButton(slotBtn, slotCountEl, "slot", extraSlotUsed);
+    setPuButton(zapBtn, zapCountEl, "zap", false);
+    setPuButton(shuffleBtn, shuffleCountEl, "shuffle", false);
+    pauseBtn.textContent = paused ? "Resume" : "Pause";
+    pauseBtn.disabled = state !== "playing";
+  }
+
+  function getScalePositions() {
+    const aliveIndices = [];
+    for (let i = 0; i < dragonScales.length; i++) {
+      if (dragonScales[i].alive) aliveIndices.push(i);
+    }
+    const spacing = Math.min(0.032, 0.72 / Math.max(12, totalScalesStart));
+    const positions = new Map();
+    aliveIndices.forEach((idx, order) => {
+      const t = headProgress - (order + 1) * spacing;
+      positions.set(idx, { t, pt: getPointAt(t) });
+    });
+    return positions;
+  }
+
+  // === 7. GAME UPDATE ===
+  function update(dt) {
+    time += dt;
+
+    // Decay screen shake
+    if (shakeTime > 0) {
+      shakeTime = Math.max(0, shakeTime - dt);
+      if (shakeTime === 0) shakeMag = 0;
+    }
+
+    // Update particles & floating text even after win/lose
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt * 60;
+      p.y += p.vy * dt * 60;
+      p.vy += 0.14 * dt * 60;
+      p.alpha -= 1.8 * dt;
+      if (p.alpha <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
+      ft.y -= 42 * dt;
+      ft.alpha -= 1.3 * dt;
+      if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+    }
+
+    if (state !== "playing" || paused) return;
+
+    // Active Rainbow Fever auto-fires wildcard orbs from the Princess Tower!
+    if (feverTimer > 0) {
+      feverTimer = Math.max(0, feverTimer - dt);
+      feverShotCooldown -= dt;
+      if (feverShotCooldown <= 0) {
+        feverShotCooldown = 0.28;
+        const posMap = getScalePositions();
+        let targetIdx = -1;
+        for (let sIdx = 0; sIdx < dragonScales.length; sIdx++) {
+          const s = dragonScales[sIdx];
+          if (!s.alive || s.pendingHits >= s.hp) continue;
+          const p = posMap.get(sIdx);
+          if (!p || p.t < -0.02) continue;
+          targetIdx = sIdx;
+          break;
+        }
+        if (targetIdx !== -1) {
+          const s = dragonScales[targetIdx];
+          s.pendingHits++;
+          // Keep exact ammo balance by trimming 1 matching ammo from active/queued cars
+          let trimmed = false;
+          for (const slotCar of slots) {
+            if (slotCar && slotCar.color === s.color && slotCar.ammo > 0) {
+              slotCar.ammo--;
+              trimmed = true;
+              break;
+            }
+          }
+          if (!trimmed) {
+            for (let l = 0; l < NUM_LANES && !trimmed; l++) {
+              for (let q = lanes[l].length - 1; q >= 0; q--) {
+                if (lanes[l][q].color === s.color && lanes[l][q].ammo > 0) {
+                  lanes[l][q].ammo--;
+                  if (lanes[l][q].ammo <= 0) lanes[l].splice(q, 1);
+                  trimmed = true;
+                  break;
+                }
+              }
+            }
+          }
+          const tower = getPointAt(0.99);
+          projectiles.push({
+            x: tower.x - 16,
+            y: tower.y - 14,
+            targetIdx,
+            color: s.color,
+            rainbow: true,
+            speed: 640,
+            trail: []
+          });
+          playTone(760 + Math.random() * 260, 1180, 0.08, "sine", 0.08);
+        }
+      }
+      updateHUD();
+    }
+
+    // Expand & fade explosion shockwaves
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const sw = shockwaves[i];
+      sw.r += 240 * dt;
+      sw.alpha -= 2.4 * dt;
+      if (sw.alpha <= 0) shockwaves.splice(i, 1);
+    }
+
+    // Decay lightning visual bolts
+    for (let i = lightningBolts.length - 1; i >= 0; i--) {
+      lightningBolts[i].alpha -= dt * 3.8;
+      if (lightningBolts[i].alpha <= 0) lightningBolts.splice(i, 1);
+    }
+
+    // Freeze / Rage timers
+    if (freezeTimer > 0) {
+      freezeTimer = Math.max(0, freezeTimer - dt);
+      if (freezeTimer === 0) updateHUD();
+    } else if (currentLevel.rageInterval > 0) {
+      if (rageTimer > 0) {
+        rageTimer = Math.max(0, rageTimer - dt);
+      } else {
+        nextRageIn -= dt;
+        if (nextRageIn <= 0) {
+          rageTimer = 2.6;
+          nextRageIn = currentLevel.rageInterval;
+          floatingTexts.push({
+            x: W / 2,
+            y: arenaH * 0.25,
+            text: "DRAGON RAGE!",
+            color: "#fb7185",
+            alpha: 1.2
+          });
+          triggerShake(5.5, 0.28);
+          playTone(220, 140, 0.25, "sawtooth", 0.12);
+        }
+      }
+    }
+
+    // Move dragon forward
+    const aliveCount = dragonScales.filter(s => s.alive).length;
+    if (aliveCount > 0) {
+      const rageBoost = currentLevel.num >= 3 ? 2.3 : 2.1;
+      const speedMult = freezeTimer > 0 ? 0 : (rageTimer > 0 ? rageBoost : 1);
+      headProgress += currentLevel.speed * speedMult * dt;
+      if (headProgress > maxDragonProgress) {
+        maxDragonProgress = headProgress;
+        const sNow = getStarsForProgress(maxDragonProgress);
+        if (sNow < lastShownStars) {
+          lastShownStars = sNow;
+          liveStarsEl.textContent = "⭐".repeat(sNow) + "☆".repeat(3 - sNow);
+          floatingTexts.push({
+            x: W / 2,
+            y: arenaH * 0.42,
+            text: `Star Lost! (${sNow}⭐ left)`,
+            color: "#fca5a5",
+            alpha: 1.25
+          });
+          playTone(420, 220, 0.16, "triangle", 0.11);
+        }
+      }
+      if (headProgress >= 0.96) {
+        state = "lose";
+        loseReason = "dragon";
+        loseStreak++;
+        loseStreakLevel = currentLevel.num;
+        if (score > highScore) { highScore = score; saveProgress(); }
+        loseTitle.textContent = "Oh no!";
+        loseMsg.textContent = `The dragon reached the princess! Score: ${score} (Best: ${highScore})`;
+        reviveBtn.style.display = reviveUsed ? "none" : "inline-block";
+        soundLose();
+        loseOverlay.classList.add("show");
+        return;
+      }
+    } else if (projectiles.length === 0) {
+      state = "win";
+      loseStreak = 0;
+      comebackActive = false;
+      const nextCfg = getLevelConfig(currentLevel.num + 1);
+      const starsEarned = getStarsForProgress(maxDragonProgress);
+      const prevStars = levelStars[currentLevel.num] || 0;
+      if (starsEarned > prevStars) levelStars[currentLevel.num] = starsEarned;
+
+      const coinReward = 40 + starsEarned * 15 + (currentLevel.isBoss ? 50 : 0);
+      coins += coinReward;
+      score += 100 * currentLevel.num + starsEarned * 50;
+      if (score > highScore) highScore = score;
+      if (nextCfg.num > bestLevel) bestLevel = nextCfg.num;
+      saveProgress();
+      spawnConfetti();
+      triggerShake(4, 0.18);
+
+      winStarsEl.textContent = "⭐".repeat(starsEarned) + "☆".repeat(3 - starsEarned);
+      winRewardEl.textContent = `+${coinReward} 🪙 · Score ${score} (Best ${highScore})`;
+      coinsPill.textContent = `🪙 ${coins}`;
+
+      let nextNote = `Next: Level ${nextCfg.num} (${nextCfg.difficulty}) — ${nextCfg.totalScales} scales, faster dragon!`;
+      if (nextCfg.isBoss) nextNote = `BOSS ALERT! Level ${nextCfg.num} brings ${nextCfg.totalScales} scales, more armor & mystery cars!`;
+      else if (nextCfg.num === 2) nextNote = `Next: Only 4 turret slots, Heavy 3-HP armor & a locked lane!`;
+      else if (nextCfg.num === 3) nextNote = `Next: Faster 2.3× Rage bursts & heavier armored waves!`;
+      else if (nextCfg.num === 4) nextNote = `Next: Faster dragon, deeper Mystery ? queues & bigger ammo!`;
+      winMsg.textContent = `Level ${currentLevel.num} cleared! ${nextNote}`;
+      nextBtn.textContent = nextCfg.isBoss ? `Fight Boss LVL ${nextCfg.num}` : `Start Level ${nextCfg.num}`;
+      soundWin();
+      winOverlay.classList.add("show");
+      return;
+    }
+
+    // Decay hit flashes
+    for (const s of dragonScales) {
+      if (s.hitFlash > 0) s.hitFlash = Math.max(0, s.hitFlash - dt * 5);
+    }
+
+    // Animate driving cars into their turret slots
+    for (let i = drivingCars.length - 1; i >= 0; i--) {
+      const dc = drivingCars[i];
+      dc.progress = Math.min(1, dc.progress + dt * 4.5);
+      if (dc.progress >= 1) {
+        slots[dc.slotIndex] = dc.car;
+        drivingCars.splice(i, 1);
+      }
+    }
+
+    const scalePosMap = getScalePositions();
+
+    // Active turrets fire automatically at matching visible scales
+    let anySlotCanShoot = false;
+    for (let i = 0; i < slots.length; i++) {
+      const car = slots[i];
+      if (!car) continue;
+      if (car.ammo <= 0) {
+        slots[i] = null;
+        continue;
+      }
+      if (car.cooldown > 0) car.cooldown -= dt;
+      if (car.recoil > 0) car.recoil = Math.max(0, car.recoil - dt * 28);
+
+      // Find closest-to-princess matching alive, visible scale with remaining unreserved HP
+      let targetIdx = -1;
+      for (let sIdx = 0; sIdx < dragonScales.length; sIdx++) {
+        const s = dragonScales[sIdx];
+        if (!s.alive || s.pendingHits >= s.hp || (!car.isBomb && s.color !== car.color)) continue;
+        const pos = scalePosMap.get(sIdx);
+        if (!pos || pos.t < -0.02) continue;
+        targetIdx = sIdx;
+        break; // earliest index = closest to dragon head
+      }
+
+      if (targetIdx !== -1) {
+        anySlotCanShoot = true;
+        const slot = slotBoxes[i];
+        const tPt = scalePosMap.get(targetIdx).pt;
+        car.angle = Math.atan2(tPt.y - slot.cy, tPt.x - slot.cx);
+
+        if (car.cooldown <= 0 && car.ammo > 0) {
+          dragonScales[targetIdx].pendingHits++;
+          car.ammo--;
+          car.cooldown = FIRE_COOLDOWN;
+          car.recoil = 5.5;
+          projectiles.push({
+            x: slot.cx,
+            y: slot.cy - 6,
+            targetIdx,
+            color: car.color,
+            isBomb: !!car.isBomb,
+            speed: car.isBomb ? 460 : 560,
+            trail: []
+          });
+          if (car.isBomb) playTone(180, 90, 0.16, "sawtooth", 0.14);
+          else soundShoot();
+
+          // Empty slot once last shot leaves barrel
+          if (car.ammo <= 0) {
+            spawnBurst(slot.cx, slot.cy, COLORS[car.color].light, 8);
+            slots[i] = null;
+          }
+        }
+      }
+    }
+
+    // Move projectiles
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const proj = projectiles[i];
+      const scale = dragonScales[proj.targetIdx];
+      const posInfo = scalePosMap.get(proj.targetIdx);
+      if (!scale || !scale.alive || !posInfo) {
+        projectiles.splice(i, 1);
+        continue;
+      }
+      const dx = posInfo.pt.x - proj.x;
+      const dy = posInfo.pt.y - proj.y;
+      const dist = Math.hypot(dx, dy);
+      const step = proj.speed * dt;
+      if (dist <= step + 8) {
+        if (proj.isBomb) {
+          scale.pendingHits = Math.max(0, scale.pendingHits - 1);
+          shockwaves.push({ x: posInfo.pt.x, y: posInfo.pt.y, r: 10, maxR: 92, alpha: 1 });
+          spawnBurst(posInfo.pt.x, posInfo.pt.y, "#fb923c", 18);
+          spawnBurst(posInfo.pt.x, posInfo.pt.y, "#fde047", 12);
+          triggerShake(7.5, 0.30);
+          playTone(140, 45, 0.32, "sawtooth", 0.18);
+          headProgress = Math.max(0.06, headProgress - 0.035);
+
+          // Damage target scale + up to 2 neighbors on each side
+          const blastStart = Math.max(0, proj.targetIdx - 2);
+          const blastEnd = Math.min(dragonScales.length - 1, proj.targetIdx + 2);
+          let hitsDealt = 0;
+          for (let bIdx = blastStart; bIdx <= blastEnd; bIdx++) {
+            const bs = dragonScales[bIdx];
+            if (!bs.alive) continue;
+            bs.hp--;
+            bs.hitFlash = 1;
+            hitsDealt++;
+            if (bs.hp <= 0) {
+              bs.alive = false;
+              score += 20;
+              if (lockedLaneIndex !== -1 && lockedLaneRemaining > 0) {
+                lockedLaneRemaining--;
+                if (lockedLaneRemaining <= 0) lockedLaneIndex = -1;
+              }
+              if (feverTimer <= 0 && feverCharge < FEVER_TARGET) {
+                feverCharge = Math.min(FEVER_TARGET, feverCharge + 1);
+              }
+            }
+            // Keep exact ammo balance by trimming 1 matching ammo
+            let trimmed = false;
+            for (const slotCar of slots) {
+              if (slotCar && !slotCar.isBomb && slotCar.color === bs.color && slotCar.ammo > 0) {
+                slotCar.ammo--;
+                trimmed = true;
+                break;
+              }
+            }
+            if (!trimmed) {
+              for (let l = 0; l < NUM_LANES && !trimmed; l++) {
+                for (let q = lanes[l].length - 1; q >= 0; q--) {
+                  if (!lanes[l][q].isBomb && lanes[l][q].color === bs.color && lanes[l][q].ammo > 0) {
+                    lanes[l][q].ammo--;
+                    if (lanes[l][q].ammo <= 0) lanes[l].splice(q, 1);
+                    trimmed = true;
+                    break;
+                  }
+                }
+              }
+            }
+          }
+          floatingTexts.push({
+            x: posInfo.pt.x,
+            y: posInfo.pt.y - 16,
+            text: `BOOM! x${hitsDealt}`,
+            color: "#fb923c",
+            alpha: 1.3
+          });
+          projectiles.splice(i, 1);
+          updateHUD();
+          continue;
+        }
+        // Hit!
+        scale.pendingHits = Math.max(0, scale.pendingHits - 1);
+        scale.hp--;
+        scale.hitFlash = 1;
+        if (scale.hp <= 0) {
+          scale.alive = false;
+          score += 15 + Math.min(comboCount, 10) * 5;
+          if (scale.maxHp >= 2) triggerShake(3.2, 0.12);
+          if (feverTimer <= 0 && feverCharge < FEVER_TARGET) {
+            feverCharge = Math.min(FEVER_TARGET, feverCharge + 1);
+          }
+          const pushback = Math.max(0.0018, 0.0045 - (currentLevel.num - 1) * 0.0005);
+          headProgress = Math.max(0.06, headProgress - pushback);
+          spawnBurst(posInfo.pt.x, posInfo.pt.y, COLORS[proj.color].light, 10);
+          if (lockedLaneIndex !== -1 && lockedLaneRemaining > 0) {
+            lockedLaneRemaining--;
+            if (lockedLaneRemaining <= 0) {
+              lockedLaneIndex = -1;
+              hintBar.textContent = "Chained lane unlocked!";
+              playTone(523, 880, 0.18, "triangle", 0.15);
+            }
+          }
+        } else {
+          // Armor cracked!
+          headProgress = Math.max(0.06, headProgress - 0.003);
+          spawnBurst(posInfo.pt.x, posInfo.pt.y, "#fde047", 6);
+          playTone(880, 520, 0.07, "square", 0.09);
+        }
+
+        if (time - lastHitTime < 1.1) comboCount++;
+        else comboCount = 1;
+        lastHitTime = time;
+        soundPop(comboCount);
+
+        if (comboCount >= 3) {
+          floatingTexts.push({
+            x: posInfo.pt.x,
+            y: posInfo.pt.y - 12,
+            text: `${comboCount}x!`,
+            color: "#fde047",
+            alpha: 1
+          });
+        }
+        projectiles.splice(i, 1);
+        updateHUD();
+      } else {
+        if (proj.trail) {
+          proj.trail.push({ x: proj.x, y: proj.y });
+          if (proj.trail.length > 5) proj.trail.shift();
+        }
+        proj.x += (dx / dist) * step;
+        proj.y += (dy / dist) * step;
+      }
+    }
+
+    // Check slot jam condition
+    const allFull = slots.every(s => s !== null);
+    if (allFull && drivingCars.length === 0 && projectiles.length === 0 && !anySlotCanShoot && aliveCount > 0) {
+      state = "lose";
+      loseReason = "jam";
+      loseStreak++;
+      loseStreakLevel = currentLevel.num;
+      if (score > highScore) { highScore = score; saveProgress(); }
+      loseTitle.textContent = "Slots Jammed!";
+      loseMsg.textContent = `All turret slots are full! Score: ${score} (Best: ${highScore})`;
+      reviveBtn.style.display = reviveUsed ? "none" : "inline-block";
+      soundLose();
+      loseOverlay.classList.add("show");
+    }
+  }
+
+  function spawnBurst(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 1.4 + Math.random() * 2.8;
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 0.8,
+        r: 3 + Math.random() * 4,
+        color,
+        alpha: 1
+      });
+    }
+  }
+
+  // === 8. DRAWING ===
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawBackground() {
+    // Meadow arena
+    const g = ctx.createLinearGradient(0, 0, 0, arenaH);
+    g.addColorStop(0, "#4d9e48");
+    g.addColorStop(1, "#2f7436");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, arenaH + 30);
+
+    // Subtle grass tufts
+    ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+    for (let i = 0; i < 18; i++) {
+      const gx = ((i * 83) % (W - 20)) + 10;
+      const gy = ((i * 57) % (arenaH - 20)) + 10;
+      ctx.beginPath();
+      ctx.ellipse(gx, gy, 14, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Winding dirt path
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    pathPoints.forEach((p, idx) => {
+      if (idx === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    });
+    ctx.strokeStyle = "#7c5333";
+    ctx.lineWidth = 34;
+    ctx.stroke();
+
+    ctx.strokeStyle = "#d9b382";
+    ctx.lineWidth = 26;
+    ctx.stroke();
+
+    // Stone wall divider for turret slots
+    const wallY = arenaH + 4;
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(0, wallY, W, H - wallY);
+
+    ctx.fillStyle = "#475569";
+    ctx.fillRect(0, wallY, W, 10);
+
+    // Parking garage area
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(0, parkingTop - 14, W, H - (parkingTop - 14));
+
+    // Lane dividers
+    ctx.strokeStyle = "rgba(255,255,255,0.16)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 8]);
+    for (let i = 0; i < NUM_LANES - 1; i++) {
+      const lx = (laneX[i] + laneX[i + 1]) / 2;
+      ctx.beginPath();
+      ctx.moveTo(lx, parkingTop - 4);
+      ctx.lineTo(lx, H - 10);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+
+  function drawPrincess() {
+    const end = getPointAt(0.99);
+    const x = end.x - 16;
+    const y = end.y;
+    const bob = Math.sin(time * 4) * 2.5;
+
+    // Danger pulse when dragon gets close
+    if (headProgress > 0.72) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(251, 113, 133, ${0.4 + Math.sin(time * 12) * 0.3})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(x, y, 24 + Math.sin(time * 12) * 4, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Castle tower base
+    ctx.fillStyle = "#cbd5e1";
+    roundRect(x - 20, y - 8, 40, 26, 6);
+    ctx.fill();
+    ctx.fillStyle = "#64748b";
+    ctx.fillRect(x - 20, y - 10, 40, 6);
+
+    // Dress
+    ctx.fillStyle = "#ec4899";
+    ctx.beginPath();
+    ctx.moveTo(x, y - 12 + bob);
+    ctx.lineTo(x - 11, y + 6 + bob);
+    ctx.lineTo(x + 11, y + 6 + bob);
+    ctx.closePath();
+    ctx.fill();
+
+    // Head
+    ctx.fillStyle = "#fde68a";
+    ctx.beginPath();
+    ctx.arc(x, y - 17 + bob, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Crown
+    ctx.fillStyle = "#facc15";
+    ctx.beginPath();
+    ctx.moveTo(x - 6, y - 23 + bob);
+    ctx.lineTo(x - 6, y - 29 + bob);
+    ctx.lineTo(x - 2, y - 26 + bob);
+    ctx.lineTo(x, y - 31 + bob);
+    ctx.lineTo(x + 2, y - 26 + bob);
+    ctx.lineTo(x + 6, y - 29 + bob);
+    ctx.lineTo(x + 6, y - 23 + bob);
+    ctx.closePath();
+    ctx.fill();
+
+    // Eyes
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.arc(x - 3, y - 17 + bob, 1.3, 0, Math.PI * 2);
+    ctx.arc(x + 3, y - 17 + bob, 1.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawDragon() {
+    const scalePosMap = getScalePositions();
+
+    // Draw scales back-to-front
+    const entries = Array.from(scalePosMap.entries()).sort((a, b) => a[1].t - b[1].t);
+    for (const [idx, { t, pt }] of entries) {
+      if (t < -0.05) continue;
+      const scale = dragonScales[idx];
+      const col = COLORS[scale.color];
+      const r = 13.5;
+
+      // Shadow
+      ctx.fillStyle = "rgba(0,0,0,0.28)";
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y + 3, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Main scale sphere
+      const grad = ctx.createRadialGradient(pt.x - 4, pt.y - 4, 2, pt.x, pt.y, r);
+      grad.addColorStop(0, col.light);
+      grad.addColorStop(0.6, col.main);
+      grad.addColorStop(1, col.dark);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Gloss dot
+      ctx.fillStyle = "rgba(255,255,255,0.5)";
+      ctx.beginPath();
+      ctx.arc(pt.x - 4, pt.y - 5, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Armored scale shield (2 HP gold, 3 HP cyan-white!)
+      if (scale.hp >= 2) {
+        const ringColor = scale.hp >= 3 ? "#e0f2fe" : "#fde047";
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = scale.hp >= 3 ? 3.8 : 3;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r + 1.5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(pt.x + 8, pt.y - 8, 6.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = ringColor;
+        ctx.font = "900 9.5px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(scale.hp), pt.x + 8, pt.y - 7.5);
+      }
+
+      // White hit-flash when damaged
+      if (scale.hitFlash > 0) {
+        ctx.save();
+        ctx.globalAlpha = scale.hitFlash * 0.7;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Icy shimmer when frozen
+      if (freezeTimer > 0) {
+        ctx.fillStyle = "rgba(186, 230, 253, 0.35)";
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Draw fierce-cute dragon head at headProgress
+    if (dragonScales.some(s => s.alive)) {
+      const hp = getPointAt(headProgress);
+      ctx.save();
+      ctx.translate(hp.x, hp.y);
+      ctx.rotate(hp.angle);
+
+      // Horns
+      ctx.fillStyle = "#fef3c7";
+      ctx.beginPath();
+      ctx.moveTo(-4, -10);
+      ctx.lineTo(-14, -20);
+      ctx.lineTo(2, -13);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-4, 10);
+      ctx.lineTo(-14, 20);
+      ctx.lineTo(2, 13);
+      ctx.closePath();
+      ctx.fill();
+
+      // Head base
+      ctx.fillStyle = "#1f2937";
+      roundRect(-14, -14, 30, 28, 12);
+      ctx.fill();
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Glowing eyes
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.arc(4, -6, 3.8, 0, Math.PI * 2);
+      ctx.arc(4, 6, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(5.5, -6, 1.8, 0, Math.PI * 2);
+      ctx.arc(5.5, 6, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Nostrils
+      ctx.fillStyle = "#fb7185";
+      ctx.beginPath();
+      ctx.arc(13, -4, 1.8, 0, Math.PI * 2);
+      ctx.arc(13, 4, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+  }
+
+  function drawCannonCar(cx, cy, w, h, car, isFront, isTurretMode) {
+    const col = COLORS[car.color];
+    const x = cx - w / 2;
+    const y = cy - h / 2;
+
+    ctx.save();
+    // Wheels
+    ctx.fillStyle = "#0f172a";
+    roundRect(x - 2, y + 6, 6, 10, 2);
+    ctx.fill();
+    roundRect(x + w - 4, y + 6, 6, 10, 2);
+    ctx.fill();
+    roundRect(x - 2, y + h - 16, 6, 10, 2);
+    ctx.fill();
+    roundRect(x + w - 4, y + h - 16, 6, 10, 2);
+    ctx.fill();
+
+    // Base shadow
+    ctx.fillStyle = col.dark;
+    roundRect(x, y + 3, w, h - 1, 10);
+    ctx.fill();
+
+    // Car body (mystery cars hide their color until reaching front)
+    if (car.mystery && !isTurretMode) {
+      ctx.fillStyle = "#334155";
+      roundRect(x, y, w, h - 3, 10);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#fde047";
+      ctx.font = "900 18px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("?", cx, cy);
+      ctx.restore();
+      return;
+    }
+    if (car.isBomb) {
+      ctx.fillStyle = "#111827";
+      roundRect(x, y, w, h - 3, 10);
+      ctx.fill();
+      ctx.strokeStyle = "#f97316";
+      ctx.lineWidth = 2.6;
+      roundRect(x, y, w, h - 3, 10);
+      ctx.stroke();
+
+      ctx.fillStyle = "#fde047";
+      ctx.font = "900 18px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("💣", cx, cy + 1);
+      ctx.restore();
+      return;
+    }
+
+    const grad = ctx.createLinearGradient(x, y, x, y + h);
+    grad.addColorStop(0, col.light);
+    grad.addColorStop(1, col.main);
+    ctx.fillStyle = grad;
+    roundRect(x, y, w, h - 3, 10);
+    ctx.fill();
+
+    // Highlight border if tappable front car
+    if (isFront) {
+      const pulse = 0.7 + Math.sin(time * 7) * 0.3;
+      ctx.strokeStyle = `rgba(255, 255, 255, ${pulse})`;
+      ctx.lineWidth = 2.6;
+      roundRect(x, y, w, h - 3, 10);
+      ctx.stroke();
+    } else if (!isTurretMode) {
+      ctx.fillStyle = "rgba(15, 23, 42, 0.25)";
+      roundRect(x, y, w, h - 3, 10);
+      ctx.fill();
+    }
+
+    // Cannon barrel (with recoil kick!)
+    const rOff = isTurretMode ? (car.recoil || 0) : 0;
+    ctx.save();
+    ctx.translate(cx, cy - 1);
+    ctx.rotate(isTurretMode ? car.angle : -Math.PI / 2);
+    ctx.fillStyle = "#1e293b";
+    roundRect(-rOff, -4.5, 19, 9, 3);
+    ctx.fill();
+    ctx.fillStyle = "#94a3b8";
+    roundRect(14 - rOff, -5.5, 5, 11, 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Ammo badge on car roof
+    ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+    ctx.beginPath();
+    ctx.arc(cx, cy + 2, 11, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 13px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(car.ammo), cx, cy + 2.5);
+
+    ctx.restore();
+  }
+
+  function drawSlotsAndParking() {
+    // Draw 5 turret slots
+    slotBoxes.forEach((sb, i) => {
+      ctx.fillStyle = "rgba(15, 23, 42, 0.6)";
+      roundRect(sb.x, sb.y, sb.w, sb.h, 11);
+      ctx.fill();
+      ctx.strokeStyle = slots[i] ? "rgba(250, 204, 21, 0.8)" : "rgba(255, 255, 255, 0.25)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      if (slots[i]) {
+        drawCannonCar(sb.cx, sb.cy, sb.w - 6, sb.h - 4, slots[i], false, true);
+      }
+    });
+
+    // Draw waiting parking lanes
+    const gapY = 8;
+    const maxVisible = 3;
+    for (let l = 0; l < NUM_LANES; l++) {
+      const queue = lanes[l];
+      const cx = laneX[l];
+      for (let q = 0; q < Math.min(maxVisible, queue.length); q++) {
+        const car = queue[q];
+        const cy = parkingTop + carH / 2 + q * (carH + gapY);
+        drawCannonCar(cx, cy, carW, carH, car, q === 0, false);
+
+        // Little upward arrow above tappable front car (skip if lane is chained)
+        if (q === 0 && l !== lockedLaneIndex) {
+          const ay = cy - carH / 2 - 6 + Math.sin(time * 7 + l) * 2;
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath();
+          ctx.moveTo(cx, ay - 5);
+          ctx.lineTo(cx - 5, ay + 1);
+          ctx.lineTo(cx + 5, ay + 1);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+      if (queue.length > maxVisible) {
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "800 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`+${queue.length - maxVisible} more`, cx, parkingTop + maxVisible * (carH + gapY) + 6);
+      }
+
+      // Draw chain padlock gate if this lane is locked
+      if (l === lockedLaneIndex && lockedLaneRemaining > 0 && queue.length > 0) {
+        const lockY = parkingTop + carH / 2;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+        roundRect(cx - carW / 2 - 2, lockY - carH / 2 - 2, carW + 4, carH + 4, 10);
+        ctx.fill();
+        ctx.strokeStyle = "#f97316";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#fed7aa";
+        ctx.font = "900 12px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("LOCK", cx, lockY - 7);
+        ctx.fillStyle = "#fde047";
+        ctx.font = "900 11px system-ui, sans-serif";
+        ctx.fillText(`${lockedLaneRemaining} left`, cx, lockY + 9);
+      }
+    }
+
+    // Draw driving cars in transit
+    for (const dc of drivingCars) {
+      const t = 1 - Math.pow(1 - dc.progress, 3); // easeOutCubic
+      const cx = dc.startX + (dc.endX - dc.startX) * t;
+      const cy = dc.startY + (dc.endY - dc.startY) * t;
+      drawCannonCar(cx, cy, carW * 0.92, carH * 0.92, dc.car, true, false);
+    }
+  }
+
+  function drawEffects() {
+    // Lightning bolts (Zap 3 power-up)
+    for (const b of lightningBolts) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, b.alpha);
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(b.x1, b.y1);
+      ctx.lineTo((b.x1 + b.x2) / 2 + (Math.random() - 0.5) * 14, (b.y1 + b.y2) / 2);
+      ctx.lineTo(b.x2, b.y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Freeze / Rage top indicator pill
+    if (freezeTimer > 0) {
+      ctx.save();
+      ctx.fillStyle = "rgba(14, 165, 233, 0.88)";
+      roundRect(W / 2 - 68, 8, 136, 22, 11);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 11px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`FROZEN ${freezeTimer.toFixed(1)}s`, W / 2, 19.5);
+      ctx.restore();
+    } else if (rageTimer > 0) {
+      ctx.save();
+      ctx.fillStyle = "rgba(220, 38, 38, 0.88)";
+      roundRect(W / 2 - 68, 8, 136, 22, 11);
+      ctx.fill();
+      ctx.fillStyle = "#fde047";
+      ctx.font = "900 11px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`RAGE! ${rageTimer.toFixed(1)}s`, W / 2, 19.5);
+      ctx.restore();
+    }
+
+    // Explosion shockwaves
+    for (const sw of shockwaves) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, sw.alpha);
+      ctx.strokeStyle = "#fdba74";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Projectiles with glowing trails
+    for (const proj of projectiles) {
+      const col = COLORS[proj.color];
+      if (proj.trail && proj.trail.length > 0) {
+        for (let t = 0; t < proj.trail.length; t++) {
+          const tp = proj.trail[t];
+          const frac = (t + 1) / (proj.trail.length + 1);
+          ctx.save();
+          ctx.globalAlpha = frac * 0.45;
+          ctx.fillStyle = col.light;
+          ctx.beginPath();
+          ctx.arc(tp.x, tp.y, 6 * frac, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      ctx.fillStyle = proj.isBomb ? "#111827" : proj.rainbow ? `hsl(${(time * 420) % 360}, 95%, 65%)` : col.light;
+      ctx.beginPath();
+      ctx.arc(proj.x, proj.y, proj.isBomb ? 11 : proj.rainbow ? 8.5 : 7, 0, Math.PI * 2);
+      ctx.fill();
+      if (proj.isBomb) {
+        ctx.strokeStyle = "#fb923c";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Particles
+    for (const p of particles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.alpha);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Floating combo texts
+    for (const ft of floatingTexts) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ft.alpha);
+      ctx.font = "900 18px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.85)";
+      ctx.strokeText(ft.text, ft.x, ft.y);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    }
+  }
+
+  function render(now) {
+    if (!lastFrameTime) lastFrameTime = now;
+    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+    lastFrameTime = now;
+
+    update(dt);
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (shakeTime > 0 && shakeMag > 0) {
+      const sx = (Math.random() - 0.5) * shakeMag * 2;
+      const sy = (Math.random() - 0.5) * shakeMag * 2;
+      ctx.translate(sx, sy);
+    }
+    drawBackground();
+    drawPrincess();
+    drawDragon();
+    drawSlotsAndParking();
+    drawEffects();
+    ctx.restore();
+
+    animId = requestAnimationFrame(render);
+  }
+
+  // === 9. INPUT HANDLING ===
+  function handleTap(evt) {
+    unlockAudio();
+    if (state !== "playing" || paused) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+    const x = ((clientX - rect.left) / rect.width) * W;
+    const y = ((clientY - rect.top) / rect.height) * H;
+
+    // Check if tapped a front car in any lane
+    for (let l = 0; l < NUM_LANES; l++) {
+      if (lanes[l].length === 0) continue;
+      const cx = laneX[l];
+      const cy = parkingTop + carH / 2;
+      if (Math.abs(x - cx) <= carW * 0.6 && Math.abs(y - cy) <= carH * 0.72) {
+        if (l === lockedLaneIndex && lockedLaneRemaining > 0) {
+          soundBlocked();
+          hintBar.textContent = `Lane locked! Pop ${lockedLaneRemaining} more scales first.`;
+          return;
+        }
+        const emptySlot = slots.findIndex((s, i) => s === null && !drivingCars.some(dc => dc.slotIndex === i));
+        if (emptySlot === -1) {
+          soundBlocked();
+          hintBar.textContent = "All turret slots are busy! Wait for a car to finish shooting.";
+          return;
+        }
+        const car = lanes[l].shift();
+        if (lanes[l].length > 0 && lanes[l][0].mystery) {
+          lanes[l][0].mystery = false;
+        }
+        const targetSlot = slotBoxes[emptySlot];
+        drivingCars.push({
+          car,
+          slotIndex: emptySlot,
+          startX: cx,
+          startY: cy,
+          endX: targetSlot.cx,
+          endY: targetSlot.cy,
+          progress: 0
+        });
+        soundCarGo();
+        hintBar.textContent = car.isBomb
+          ? "Sent Bomb Car! Launching a 5-scale blast!"
+          : `Sent ${COLORS[car.color].name} cannon-car (${car.ammo} shots)!`;
+        return;
+      }
+    }
+  }
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    W = Math.max(300, Math.floor(rect.width));
+    H = Math.max(460, Math.floor(rect.height));
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildLayout();
+  }
+
+  canvas.addEventListener("click", handleTap);
+  muteBtn.addEventListener("click", () => {
+    unlockAudio();
+    muted = !muted;
+    muteBtn.textContent = muted ? "Sound: Off" : "Sound: On";
+  });
+  restartBtn.addEventListener("click", () => {
+    unlockAudio();
+    startLevel(levelIndex);
+  });
+  function applyRevive() {
+    reviveUsed = true;
+    loseStreak = Math.max(0, loseStreak - 1);
+    adOverlay.classList.remove("show");
+    loseOverlay.classList.remove("show");
+    state = "playing";
+    paused = false;
+    freezeTimer = 3.5;
+    rageTimer = 0;
+
+    if (loseReason === "jam") {
+      // Push dragon back slightly & free 1 occupied turret slot safely
+      headProgress = Math.max(0.08, headProgress - 0.14);
+      const lastSlot = slots.findLastIndex ? slots.findLastIndex(s => s !== null) : slots.reduce((acc, s, i) => s !== null ? i : acc, -1);
+      if (lastSlot !== -1) {
+        const returnedCar = slots[lastSlot];
+        slots[lastSlot] = null;
+        // Put returned car at front of the first unlocked lane
+        let targetLane = 0;
+        for (let l = 0; l < NUM_LANES; l++) {
+          if (!(l === lockedLaneIndex && lockedLaneRemaining > 0)) {
+            targetLane = l;
+            break;
+          }
+        }
+        returnedCar.mystery = false;
+        lanes[targetLane].unshift(returnedCar);
+      }
+      hintBar.textContent = "Revived! Freed 1 turret slot & froze dragon for 3.5s!";
+    } else {
+      // Push dragon safely back to mid-path & freeze it
+      headProgress = Math.min(headProgress, 0.55);
+      hintBar.textContent = "Revived! Dragon pushed back & frozen for 3.5s!";
+    }
+
+    triggerShake(4, 0.2);
+    floatingTexts.push({
+      x: W / 2,
+      y: arenaH * 0.35,
+      text: "REVIVED!",
+      color: "#4ade80",
+      alpha: 1.4
+    });
+    playTone(440, 880, 0.22, "triangle", 0.16);
+    updateHUD();
+  }
+
+  reviveBtn.addEventListener("click", () => {
+    unlockAudio();
+    if (state !== "lose" || reviveUsed) return;
+
+    // Hook for real Capacitor/AdMob rewarded video inside the Android APK
+    if (window.PrincessRescueAdHook && typeof window.PrincessRescueAdHook.showRewardedRevive === "function") {
+      reviveBtn.disabled = true;
+      window.PrincessRescueAdHook.showRewardedRevive(
+        () => applyRevive(),
+        () => { reviveBtn.disabled = false; }
+      );
+      return;
+    }
+
+    // Browser / Canvas preview fallback: 3-second simulated ad countdown
+    loseOverlay.classList.remove("show");
+    let left = 3;
+    adTimerEl.textContent = String(left);
+    adOverlay.classList.add("show");
+    if (adCountdownId) clearInterval(adCountdownId);
+    adCountdownId = setInterval(() => {
+      left--;
+      if (left <= 0) {
+        clearInterval(adCountdownId);
+        adCountdownId = null;
+        applyRevive();
+      } else {
+        adTimerEl.textContent = String(left);
+      }
+    }, 1000);
+  });
+
+  retryBtn.addEventListener("click", () => {
+    unlockAudio();
+    startLevel(levelIndex);
+  });
+  nextBtn.addEventListener("click", () => {
+    unlockAudio();
+    startLevel(levelIndex + 1);
+  });
+
+  freezeBtn.addEventListener("click", () => {
+    unlockAudio();
+    if (state !== "playing" || freezeTimer > 0) return;
+    if (powerups.freeze <= 0) {
+      if (coins < PU_COST.freeze) return;
+      coins -= PU_COST.freeze;
+      saveProgress();
+    } else {
+      powerups.freeze--;
+    }
+    freezeTimer = 5.0;
+    rageTimer = 0;
+    playTone(980, 1480, 0.22, "sine", 0.14);
+    hintBar.textContent = "Dragon frozen for 5 seconds! Load up your turrets!";
+    updateHUD();
+  });
+
+  slotBtn.addEventListener("click", () => {
+    unlockAudio();
+    if (state !== "playing" || extraSlotUsed) return;
+    if (powerups.slot <= 0) {
+      if (coins < PU_COST.slot) return;
+      coins -= PU_COST.slot;
+      saveProgress();
+    } else {
+      powerups.slot--;
+    }
+    extraSlotUsed = true;
+    slots.push(null);
+    buildLayout();
+    playTone(440, 880, 0.2, "triangle", 0.15);
+    hintBar.textContent = "Unlocked an extra turret slot for this level!";
+    updateHUD();
+  });
+
+  zapBtn.addEventListener("click", () => {
+    unlockAudio();
+    if (state !== "playing") return;
+    if (powerups.zap <= 0 && coins < PU_COST.zap) return;
+    const scalePosMap = getScalePositions();
+    let zapped = 0;
+    for (let sIdx = 0; sIdx < dragonScales.length && zapped < 3; sIdx++) {
+      const s = dragonScales[sIdx];
+      if (!s.alive) continue;
+      const pos = scalePosMap.get(sIdx);
+      if (!pos) continue;
+      s.hp--;
+      lightningBolts.push({ x1: W / 2, y1: 0, x2: pos.pt.x, y2: pos.pt.y, alpha: 1 });
+      spawnBurst(pos.pt.x, pos.pt.y, "#fef08a", 8);
+      if (s.hp <= 0) {
+        s.alive = false;
+        if (lockedLaneIndex !== -1 && lockedLaneRemaining > 0) {
+          lockedLaneRemaining--;
+          if (lockedLaneRemaining <= 0) lockedLaneIndex = -1;
+        }
+      }
+      // Keep exact ammo balance by removing 1 matching ammo from a queued or active car
+      let reduced = false;
+      for (const slotCar of slots) {
+        if (slotCar && slotCar.color === s.color && slotCar.ammo > 0) {
+          slotCar.ammo--;
+          reduced = true;
+          break;
+        }
+      }
+      if (!reduced) {
+        for (let l = 0; l < NUM_LANES && !reduced; l++) {
+          for (let q = lanes[l].length - 1; q >= 0; q--) {
+            if (lanes[l][q].color === s.color && lanes[l][q].ammo > 0) {
+              lanes[l][q].ammo--;
+              if (lanes[l][q].ammo <= 0) lanes[l].splice(q, 1);
+              reduced = true;
+              break;
+            }
+          }
+        }
+      }
+      zapped++;
+    }
+    if (zapped > 0) {
+      if (powerups.zap <= 0) {
+        coins -= PU_COST.zap;
+        saveProgress();
+      } else {
+        powerups.zap--;
+      }
+      score += zapped * 25;
+      triggerShake(6.5, 0.24);
+      headProgress = Math.max(0.06, headProgress - 0.03);
+      playTone(1200, 180, 0.24, "sawtooth", 0.14);
+      hintBar.textContent = `Zapped ${zapped} front dragon scale${zapped > 1 ? "s" : ""}!`;
+      updateHUD();
+    }
+  });
+  function openLevelsModal() {
+    unlockAudio();
+    levelGrid.innerHTML = "";
+    const totalShown = Math.max(12, Math.ceil((bestLevel + 3) / 3) * 3);
+    for (let num = 1; num <= totalShown; num++) {
+      const cfg = getLevelConfig(num);
+      const unlocked = num <= bestLevel;
+      const stars = levelStars[num] || 0;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lvl-tile" + (cfg.isBoss ? " boss" : "") + (num === currentLevel.num ? " current" : "");
+      btn.disabled = !unlocked;
+      btn.innerHTML = `
+        <span class="lvl-tile-num">${unlocked ? num : "🔒"}</span>
+        <span class="lvl-tile-stars">${stars > 0 ? "⭐".repeat(stars) + "☆".repeat(3 - stars) : (unlocked ? "☆☆☆" : "")}</span>
+        <span class="lvl-tile-tag">${cfg.isBoss ? "BOSS" : cfg.difficulty}</span>
+      `;
+      if (unlocked) {
+        btn.addEventListener("click", () => {
+          startLevel(num - 1);
+        });
+      }
+      levelGrid.appendChild(btn);
+    }
+    levelsOverlay.classList.add("show");
+  }
+
+  feverBtn.addEventListener("click", () => {
+    unlockAudio();
+    if (state !== "playing" || feverTimer > 0 || feverCharge < FEVER_TARGET) return;
+    feverCharge = 0;
+    feverTimer = 4.0;
+    feverShotCooldown = 0;
+    triggerShake(4.5, 0.22);
+    floatingTexts.push({
+      x: W / 2,
+      y: arenaH * 0.32,
+      text: "RAINBOW FEVER!",
+      color: "#fde047",
+      alpha: 1.35
+    });
+    playTone(523, 1046, 0.25, "triangle", 0.16);
+    hintBar.textContent = "Rainbow Fever active! Princess Tower is firing wildcard orbs!";
+    updateHUD();
+  });
+
+  function setPaused(val) {
+    if (state !== "playing") return;
+    paused = val;
+    pauseOverlay.classList.toggle("show", paused);
+    updateHUD();
+  }
+
+  pauseBtn.addEventListener("click", () => {
+    unlockAudio();
+    setPaused(!paused);
+  });
+
+  resumeBtn.addEventListener("click", () => {
+    unlockAudio();
+    setPaused(false);
+  });
+
+  pauseRestartBtn.addEventListener("click", () => {
+    unlockAudio();
+    startLevel(levelIndex);
+  });
+
+  shuffleBtn.addEventListener("click", () => {
+    unlockAudio();
+    if (state !== "playing" || paused) return;
+    if (powerups.shuffle <= 0 && coins < PU_COST.shuffle) return;
+
+    // Gather all queued cars in unlocked lanes
+    const pool = [];
+    const unlockedLanes = [];
+    for (let l = 0; l < NUM_LANES; l++) {
+      if (l === lockedLaneIndex && lockedLaneRemaining > 0) continue;
+      if (lanes[l].length === 0) continue;
+      unlockedLanes.push(l);
+      while (lanes[l].length > 0) pool.push(lanes[l].shift());
+    }
+    if (pool.length < 2) {
+      hintBar.textContent = "Not enough waiting cars to shuffle!";
+      return;
+    }
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    pool.forEach((car, i) => {
+      const laneIdx = unlockedLanes[i % unlockedLanes.length];
+      lanes[laneIdx].push(car);
+    });
+    // Always reveal front car in every unlocked lane after shuffle
+    for (const l of unlockedLanes) {
+      if (lanes[l].length > 0) lanes[l][0].mystery = false;
+    }
+
+    if (powerups.shuffle <= 0) {
+      coins -= PU_COST.shuffle;
+      saveProgress();
+    } else {
+      powerups.shuffle--;
+    }
+    playTone(360, 740, 0.16, "triangle", 0.14);
+    floatingTexts.push({
+      x: W / 2,
+      y: parkingTop + 20,
+      text: "SHUFFLED!",
+      color: "#38bdf8",
+      alpha: 1.2
+    });
+    hintBar.textContent = "Unlocked parking lanes shuffled!";
+    updateHUD();
+  });
+
+  levelsBtn.addEventListener("click", openLevelsModal);
+  winLevelsBtn.addEventListener("click", () => {
+    winOverlay.classList.remove("show");
+    openLevelsModal();
+  });
+  closeLevelsBtn.addEventListener("click", () => {
+    levelsOverlay.classList.remove("show");
+  });
+
+  window.addEventListener("resize", resizeCanvas);
+
+  window.onload = () => {
+    resizeCanvas();
+    startLevel(0);
+    if (animId) cancelAnimationFrame(animId);
+    lastFrameTime = 0;
+    animId = requestAnimationFrame(render);
+  };
+})();
+</script>
+</body>
+</html>
