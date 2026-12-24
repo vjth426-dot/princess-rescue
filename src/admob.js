@@ -1,3 +1,4 @@
+
 import {
   AdMob,
   BannerAdSize,
@@ -5,8 +6,10 @@ import {
   BannerAdPluginEvents
 } from '@capacitor-community/admob';
 
-const TEST_REWARDED_AD_UNIT = 'ca-app-pub-3940256099942544/5224354917';
-const TEST_BANNER_AD_UNIT = 'ca-app-pub-5910548496675822/2629102413';
+const LIVE_BANNER_AD_UNIT = 'ca-app-pub-5910548496675822/2629102413';
+const LIVE_REWARDED_AD_UNIT = 'ca-app-pub-5910548496675822/8574554509';
+const LIVE_INTERSTITIAL_AD_UNIT = 'ca-app-pub-5910548496675822/1424345304';
+
 let initialization;
 
 async function initializeAds() {
@@ -32,11 +35,10 @@ window.PrincessRescueAdHook = {
       );
 
       await AdMob.showBanner({
-        adId: TEST_BANNER_AD_UNIT,
+        adId: LIVE_BANNER_AD_UNIT,
         adSize: BannerAdSize.ADAPTIVE_BANNER,
         position: BannerAdPosition.BOTTOM_CENTER,
-        margin: 0,
-        
+        margin: 0
       });
     } catch (error) {
       console.error('Banner ad failed:', error);
@@ -48,7 +50,7 @@ window.PrincessRescueAdHook = {
       await initializeAds();
 
       await AdMob.prepareRewardVideoAd({
-        adId: TEST_REWARDED_AD_UNIT
+        adId: LIVE_REWARDED_AD_UNIT
       });
 
       await AdMob.showRewardVideoAd();
@@ -62,6 +64,20 @@ window.PrincessRescueAdHook = {
       if (typeof onFail === 'function') {
         onFail();
       }
+    }
+  },
+
+  async showInterstitial() {
+    try {
+      await initializeAds();
+
+      await AdMob.prepareInterstitial({
+        adId: LIVE_INTERSTITIAL_AD_UNIT
+      });
+
+      await AdMob.showInterstitial();
+    } catch (error) {
+      console.error('Interstitial ad failed:', error);
     }
   }
 };
