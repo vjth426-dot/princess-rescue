@@ -6,8 +6,7 @@ import {
 } from '@capacitor-community/admob';
 
 const TEST_REWARDED_AD_UNIT = 'ca-app-pub-3940256099942544/5224354917';
-const TEST_BANNER_AD_UNIT = 'ca-app-pub-3940256099942544/6300978111';
-
+const TEST_BANNER_AD_UNIT = 'ca-app-pub-5910548496675822/2629102413';
 let initialization;
 
 async function initializeAds() {
