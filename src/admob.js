@@ -20,26 +20,17 @@ async function initializeAds() {
 }
 
 window.PrincessRescueAdHook = {
-  async showBanner() {
+    async showBanner() {
     try {
       await initializeAds();
 
-      await AdMob.addListener(
-        BannerAdPluginEvents.SizeChanged,
-        (size) => {
-          const app = document.querySelector('.app');
-          if (app) {
-            app.style.paddingBottom = `${size.height + 12}px`;
-          }
-        }
-      );
-
       await AdMob.showBanner({
         adId: LIVE_BANNER_AD_UNIT,
-        adSize: BannerAdSize.ADAPTIVE_BANNER,
+        adSize: BannerAdSize.BANNER,
         position: BannerAdPosition.BOTTOM_CENTER,
         margin: 0
       });
+
     } catch (error) {
       console.error('Banner ad failed:', error);
     }
