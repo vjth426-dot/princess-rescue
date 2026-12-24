@@ -36,7 +36,7 @@ window.PrincessRescueAdHook = {
         adSize: BannerAdSize.ADAPTIVE_BANNER,
         position: BannerAdPosition.BOTTOM_CENTER,
         margin: 0,
-        isTesting: true
+        
       });
     } catch (error) {
       console.error('Banner ad failed:', error);
