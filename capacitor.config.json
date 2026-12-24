@@ -1,0 +1,10 @@
+{
+  "appId": "com.mobilegames.princessrescue",
+  "appName": "Princess Rescue",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "backgroundColor": "#0f172a"
+  }
+}
