@@ -2579,6 +2579,9 @@
   window.onload = () => {
     resizeCanvas();
     startLevel(0);
+    if (window.PrincessRescueAdHook && typeof window.PrincessRescueAdHook.showBanner === "function") {
+  window.PrincessRescueAdHook.showBanner();
+    }
     if (animId) cancelAnimationFrame(animId);
     lastFrameTime = 0;
     animId = requestAnimationFrame(render);
