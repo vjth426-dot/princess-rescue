@@ -34,6 +34,13 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Generate Princess Rescue launcher icons
+        run: |
+          mkdir -p resources
+          cp princess-icon.png resources/icon.png
+          npm install --no-save @capacitor/assets@3.0.5
+          npx capacitor-assets generate --android
+      
       - name: Set portrait orientation
         run: |
           sed -i 's/android:name="\.MainActivity"/android:name=".MainActivity" android:screenOrientation="portrait"/g' android/app/src/main/AndroidManifest.xml
