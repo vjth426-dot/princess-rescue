@@ -2349,9 +2349,21 @@
     unlockAudio();
     startLevel(levelIndex);
   });
-  nextBtn.addEventListener("click", () => {
+    nextBtn.addEventListener("click", async () => {
     unlockAudio();
-    startLevel(levelIndex + 1);
+
+    const completedLevel = levelIndex + 1;
+    const nextLevel = levelIndex + 1;
+
+    if (
+      completedLevel % 3 === 0 &&
+      window.PrincessRescueAdHook &&
+      typeof window.PrincessRescueAdHook.showInterstitial === "function"
+    ) {
+      await window.PrincessRescueAdHook.showInterstitial();
+    }
+
+    startLevel(nextLevel);
   });
 
   freezeBtn.addEventListener("click", () => {
