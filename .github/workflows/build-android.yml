@@ -43,7 +43,7 @@ jobs:
 
       - name: Configure AdMob test App ID
         run: |
-          sed -i 's#</application>#    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713" />\n    </application>#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</application>#    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-5910548496675822~8766126196" />\n    </application>#' android/app/src/main/AndroidManifest.xml
 
       - name: Build Debug APK
         working-directory: android
