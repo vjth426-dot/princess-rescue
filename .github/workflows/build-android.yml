@@ -51,17 +51,11 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release-key.jks
           test -s android/app/release-key.jks
 
-      - name: Configure release signing
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+            - name: Configure release signing
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("android/app/build.gradle")
-          s = p.read_text()
-          addition = """
+          cat >> android/app/build.gradle <<'EOF'
+
+          android {
               signingConfigs {
                   release {
                       storeFile file("release-key.jks")
@@ -76,16 +70,15 @@ jobs:
                       minifyEnabled false
                   }
               }
-          """
-          pos = s.rfind("}")
-          if pos < 0:
-              raise SystemExit("Could not find android block")
-          s = s[:pos] + addition + s[pos:]
-          p.write_text(s)
-          PY
+          }
+          EOF
 
       - name: Build APKs
         working-directory: android
+        env:
+    KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+    KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+    KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug assembleRelease
