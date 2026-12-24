@@ -1,3 +1,4 @@
+
 name: Build Princess Rescue Android APK
 
 on:
@@ -51,7 +52,7 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release-key.jks
           test -s android/app/release-key.jks
 
-            - name: Configure release signing
+      - name: Configure release signing
         run: |
           cat >> android/app/build.gradle <<'EOF'
 
@@ -76,9 +77,9 @@ jobs:
       - name: Build APKs
         working-directory: android
         env:
-    KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-    KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-    KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug assembleRelease
