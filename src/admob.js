@@ -22,10 +22,15 @@ window.PrincessRescueAdHook = {
 
       await AdMob.showRewardVideoAd();
 
-      if (typeof onReward === 'function') onReward();
+      if (typeof onReward === 'function') {
+        onReward();
+      }
     } catch (error) {
       console.error('Rewarded ad failed:', error);
-      if (typeof onFail === 'function') onFail();
+
+      if (typeof onFail === 'function') {
+        onFail();
+      }
     }
   }
 };
