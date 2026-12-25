@@ -34,6 +34,21 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Set Android SDK level for Fire OS 16 compatibility
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path('android/variables.gradle')
+          s = p.read_text()
+          s, c1 = re.subn(r'(compileSdkVersion\\s*=\\s*)\\d+', r'\\g<1>36', s, count=1)
+          s, c2 = re.subn(r'(targetSdkVersion\\s*=\\s*)\\d+', r'\\g<1>36', s, count=1)
+          if c1 != 1 or c2 != 1:
+              raise SystemExit('Could not safely update compileSdkVersion and targetSdkVersion in android/variables.gradle')
+          p.write_text(s)
+          print('compileSdkVersion and targetSdkVersion set to 36; minSdkVersion unchanged')
+          PY
+
       - name: Generate Princess Rescue launcher icons
         run: |
           mkdir -p resources
