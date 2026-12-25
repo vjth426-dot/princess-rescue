@@ -41,8 +41,8 @@ jobs:
           import re
           p = Path('android/variables.gradle')
           s = p.read_text()
-          s, c1 = re.subn(r'(compileSdkVersion\\s*=\\s*)\\d+', r'\\g<1>36', s, count=1)
-          s, c2 = re.subn(r'(targetSdkVersion\\s*=\\s*)\\d+', r'\\g<1>36', s, count=1)
+          s, c1 = re.subn(r'(compileSdkVersion\s*=\s*)\d+', r'\g<1>36', s, count=1)
+          s, c2 = re.subn(r'(targetSdkVersion\s*=\s*)\d+', r'\g<1>36', s, count=1)
           if c1 != 1 or c2 != 1:
               raise SystemExit('Could not safely update compileSdkVersion and targetSdkVersion in android/variables.gradle')
           p.write_text(s)
