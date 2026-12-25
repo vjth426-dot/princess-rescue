@@ -2590,7 +2590,8 @@
 
   window.onload = () => {
     resizeCanvas();
-    startLevel(0);
+    // Resume at the highest unlocked level saved after the last completed level.
+    startLevel(Math.max(0, bestLevel - 1));
     if (window.PrincessRescueAdHook && typeof window.PrincessRescueAdHook.showBanner === "function") {
   window.PrincessRescueAdHook.showBanner();
     }
