@@ -1887,106 +1887,127 @@
       }
     }
 
-    // Friendly, expressive dragon head; local +X points along the existing path.
+    // Regal serpent-dragon head inspired by the user's reference image.
+    // Local +X points along the existing path.
     if (dragonScales.some(s => s.alive)) {
       const hp = getPointAt(headProgress);
-      const bob = Math.sin(time * 5) * 1.2;
+      const bob = Math.sin(time * 4) * 0.8;
       ctx.save();
       ctx.translate(hp.x, hp.y + bob);
       ctx.rotate(hp.angle);
-      // Slightly larger head so its face reads clearly on phone screens.
       ctx.scale(1.3, 1.3);
 
-      // Back spikes.
-      ctx.fillStyle = "#fbbf24";
-      for (let i = 0; i < 3; i++) {
-        const sx = -10 - i * 7;
+      // Long swept-back horns and sharp crown ridges.
+      const hornGrad = ctx.createLinearGradient(-22, -28, 0, -8);
+      hornGrad.addColorStop(0, "#f5d99a");
+      hornGrad.addColorStop(1, "#684b2b");
+      ctx.fillStyle = hornGrad;
+      for (let i = 0; i < 4; i++) {
+        const hx = -12 - i * 4;
         ctx.beginPath();
-        ctx.moveTo(sx, -9);
-        ctx.lineTo(sx - 5, -18 - (i % 2) * 3);
-        ctx.lineTo(sx + 3, -10);
+        ctx.moveTo(hx + 5, -8 + i * 1.4);
+        ctx.quadraticCurveTo(hx - 2, -23 - (i % 2) * 5, hx - 13, -34 - (i % 2) * 4);
+        ctx.quadraticCurveTo(hx - 9, -17, hx + 1, -5);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.fillStyle = "#263b25";
+      for (let i = 0; i < 5; i++) {
+        const sx = -16 - i * 5;
+        ctx.beginPath();
+        ctx.moveTo(sx + 4, -7);
+        ctx.lineTo(sx - 5, -17 - (i % 2) * 3);
+        ctx.lineTo(sx + 1, -10);
         ctx.closePath();
         ctx.fill();
       }
 
-      // Horns.
-      ctx.fillStyle = "#fef3c7";
+      // Deep olive head silhouette with a long, tapered reptilian snout.
+      const skin = ctx.createLinearGradient(-18, -19, 22, 15);
+      skin.addColorStop(0, "#78834a");
+      skin.addColorStop(0.42, "#435b32");
+      skin.addColorStop(1, "#182b20");
+      ctx.fillStyle = skin;
       ctx.beginPath();
-      ctx.moveTo(-8, -12);
-      ctx.quadraticCurveTo(-18, -27, -4, -22);
-      ctx.quadraticCurveTo(0, -17, 1, -11);
+      ctx.moveTo(-17, -10);
+      ctx.quadraticCurveTo(-9, -21, 4, -17);
+      ctx.quadraticCurveTo(13, -15, 17, -8);
+      ctx.lineTo(28, -2);
+      ctx.quadraticCurveTo(31, 1, 25, 4);
+      ctx.lineTo(12, 7);
+      ctx.quadraticCurveTo(7, 17, -5, 15);
+      ctx.quadraticCurveTo(-17, 13, -20, 3);
       ctx.closePath();
       ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(-8, 12);
-      ctx.quadraticCurveTo(-18, 27, -4, 22);
-      ctx.quadraticCurveTo(0, 17, 1, 11);
-      ctx.closePath();
-      ctx.fill();
-
-      // Rounded head and cheek.
-      const headGrad = ctx.createLinearGradient(-14, -16, 17, 16);
-      headGrad.addColorStop(0, "#86efac");
-      headGrad.addColorStop(0.55, "#22c55e");
-      headGrad.addColorStop(1, "#166534");
-      ctx.fillStyle = headGrad;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 17, 15, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#bbf7d0";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#a7a66b";
+      ctx.lineWidth = 1.4;
       ctx.stroke();
 
-      // Muzzle.
-      ctx.fillStyle = "#bbf7d0";
+      // Warm red throat visible beneath the jaw.
+      ctx.fillStyle = "#9e493c";
       ctx.beginPath();
-      ctx.ellipse(12, 2, 9, 7, 0, 0, Math.PI * 2);
+      ctx.moveTo(-7, 8);
+      ctx.quadraticCurveTo(7, 17, 24, 4);
+      ctx.quadraticCurveTo(17, 16, 3, 17);
+      ctx.quadraticCurveTo(-5, 16, -7, 8);
+      ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = "#4ade80";
+      ctx.strokeStyle = "#d18a66";
       ctx.lineWidth = 1;
-      ctx.stroke();
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(2 + i * 5, 11 + i * 0.5);
+        ctx.lineTo(1 + i * 5, 15);
+        ctx.stroke();
+      }
 
-      // Eye with pupil and brow.
-      ctx.fillStyle = "#ffffff";
+      // Brow ridge and narrow amber eye.
+      ctx.fillStyle = "#26351f";
       ctx.beginPath();
-      ctx.ellipse(5, -7, 5.2, 5.8, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#172554";
-      ctx.beginPath();
-      ctx.arc(7, -7, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(7.8, -8, 0.9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#14532d";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(1, -14);
-      ctx.quadraticCurveTo(6, -17, 11, -13);
-      ctx.stroke();
-
-      // Nostrils and friendly smile.
-      ctx.fillStyle = "#166534";
-      ctx.beginPath();
-      ctx.arc(15, -1, 1.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#14532d";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(7, 7);
-      ctx.quadraticCurveTo(12, 11, 17, 6);
-      ctx.stroke();
-
-      // Tiny golden ear fin on the far side.
-      ctx.fillStyle = "#facc15";
-      ctx.beginPath();
-      ctx.moveTo(-8, -7);
-      ctx.lineTo(-16, -14);
-      ctx.lineTo(-13, -3);
+      ctx.moveTo(-2, -12);
+      ctx.quadraticCurveTo(7, -19, 17, -10);
+      ctx.lineTo(10, -7);
+      ctx.quadraticCurveTo(4, -12, -2, -12);
       ctx.closePath();
       ctx.fill();
+      ctx.fillStyle = "#d99b3b";
+      ctx.beginPath();
+      ctx.ellipse(9, -9, 4.2, 2.7, -0.18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#1b160d";
+      ctx.beginPath();
+      ctx.ellipse(10, -9, 1.1, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,238,180,0.8)";
+      ctx.beginPath();
+      ctx.arc(8, -10, 0.8, 0, Math.PI * 2);
+      ctx.fill();
 
+      // Raised nostril and carved mouth line.
+      ctx.fillStyle = "#101c16";
+      ctx.beginPath();
+      ctx.ellipse(25, 0, 1.7, 1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#101c16";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(8, 7);
+      ctx.quadraticCurveTo(18, 9, 27, 3);
+      ctx.stroke();
+
+      // Fine scale marks along cheek and temple.
+      ctx.strokeStyle = "rgba(190,190,125,0.55)";
+      ctx.lineWidth = 0.8;
+      for (let row = 0; row < 2; row++) {
+        for (let col = 0; col < 4; col++) {
+          const sx = -12 + col * 5;
+          const sy = -2 + row * 4;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + 2, sy + 1.5);
+          ctx.stroke();
+        }
+      }
       ctx.restore();
     }
   }
