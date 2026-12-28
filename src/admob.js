@@ -88,8 +88,42 @@ window.PrincessRescueAdHook = {
       showDiagnostic('Interstitial: preparing test ad…');
       await AdMob.prepareInterstitial({ adId: TEST_INTERSTITIAL_AD_UNIT });
       showDiagnostic('Interstitial: loaded; opening…');
-      await AdMob.showInterstitial();
-      showDiagnostic('Interstitial show call SUCCESS');
+      // Register dismissal/failure listeners before presenting the full-screen ad.
+      let resolveDismissed;
+      let rejectFailedToShow;
+      const dismissed = new Promise(resolve => { resolveDismissed = resolve; });
+      const failedToShow = new Promise((_, reject) => { rejectFailedToShow = reject; });
+
+      const dismissedListener = await AdMob.addListener(
+        'interstitialAdDismissed',
+        () => {
+          showDiagnostic('Interstitial: user dismissed ad');
+          resolveDismissed();
+        }
+      );
+      const failedListener = await AdMob.addListener(
+        'interstitialAdFailedToShow',
+        event => {
+          rejectFailedToShow(new Error(event?.message || JSON.stringify(event) || 'Interstitial failed to show'));
+        }
+      );
+
+      try {
+        await AdMob.showInterstitial();
+        showDiagnostic('Interstitial: presented; waiting for dismissal…');
+        await Promise.race([
+          dismissed,
+          failedToShow,
+          new Promise((_, reject) => setTimeout(
+            () => reject(new Error('Timed out waiting for interstitial dismissal event')),
+            120000
+          ))
+        ]);
+        showDiagnostic('Interstitial dismissed; next level may start');
+      } finally {
+        await dismissedListener.remove();
+        await failedListener.remove();
+      }
     } catch (error) {
       showDiagnostic('Interstitial FAILED: ' + (error?.message || String(error)));
     }
