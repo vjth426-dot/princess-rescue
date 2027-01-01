@@ -1,0 +1,31 @@
+name: Package GameMonetize HTML5 Game
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "gamemonetize/**"
+      - ".github/workflows/package-gamemonetize.yml"
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build upload ZIP
+        run: |
+          mkdir -p dist
+          cp gamemonetize/index.html dist/index.html
+          cd dist
+          zip -9 princess-rescue-gamemonetize.zip index.html
+          unzip -l princess-rescue-gamemonetize.zip
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: princess-rescue-gamemonetize
+          path: dist/princess-rescue-gamemonetize.zip
+          if-no-files-found: error
+          retention-days: 14
