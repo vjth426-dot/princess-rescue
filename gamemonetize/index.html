@@ -2958,13 +2958,13 @@
     const completedLevel = levelIndex + 1;
     const nextLevel = levelIndex + 1;
 
+    startLevel(nextLevel);
+
     if (completedLevel % 3 === 0 &&
         typeof sdk !== "undefined" &&
         typeof sdk.showBanner === "function") {
       sdk.showBanner();
     }
-
-    startLevel(nextLevel);
   });
 
   freezeBtn.addEventListener("click", () => {
